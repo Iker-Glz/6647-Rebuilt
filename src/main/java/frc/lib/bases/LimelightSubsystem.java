@@ -1,0 +1,93 @@
+package frc.lib.bases;
+
+import edu.wpi.first.math.VecBuilder;
+import edu.wpi.first.math.Vector;
+import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Pose3d;
+import edu.wpi.first.math.numbers.N3;
+import edu.wpi.first.math.util.Units;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.lib.io.VisionIOLimelight;
+import frc.lib.logging.LoggedTracer;
+import frc.lib.util.LimelightHelpers;
+import frc.robot.Robot;
+import frc.robot.subsystems.drive.Drive;
+import frc.robot.subsystems.vision.LimelightConstants;
+
+public class LimelightSubsystem<IO extends VisionIOLimelight> extends SubsystemBase {
+	public final IO io;
+	private final String name;
+	
+	private Pose2d lastPose = new Pose2d();
+	private long numPoseStableUpdates = 0;
+
+	public LimelightSubsystem(LimelightConfig config, IO io) {
+		super(config.name);
+		this.io = io;
+		this.name = config.name;
+
+		if (Robot.isReal()) {
+			LimelightHelpers.setCameraPose_RobotSpace(
+					config.name,
+					config.robotToCameraOffset.getX(),
+					config.robotToCameraOffset.getY(),
+					config.robotToCameraOffset.getZ(),
+					Units.radiansToDegrees(
+							config.robotToCameraOffset.getRotation().getX()),
+					Units.radiansToDegrees(
+							config.robotToCameraOffset.getRotation().getY()),
+					Units.radiansToDegrees(
+							config.robotToCameraOffset.getRotation().getZ()));
+		}
+		this.io.updateConfig(config);
+	}
+
+	@Override
+	public void periodic() {
+		io.update();
+		updatePoseStability();
+		outputTelemetry();
+	}
+
+	private void updatePoseStability() {
+		Pose2d ioPose = io.getLatestEstimate();
+		if (ioPose != lastPose) {
+			if (Drive.mInstance.getPose().getTranslation().getDistance(ioPose.getTranslation())
+					< LimelightConstants.agreedTranslationUpdateEpsilon.in(edu.wpi.first.units.Units.Meters)) {
+				numPoseStableUpdates++;
+			} else {
+				numPoseStableUpdates = 0;
+			}
+		}
+		lastPose = ioPose;
+	}
+
+	public void disable(boolean disable) {
+		io.disable(disable);
+	}
+
+	public boolean getDisabled() {
+		return io.getDisabled();
+	}
+
+	public long getNumPoseStableUpdates() {
+		return numPoseStableUpdates;
+	}
+
+	public boolean getPoseStable() {
+		return numPoseStableUpdates > LimelightConstants.agreedTranslationUpdatesThreshold;
+	}
+
+	public void outputTelemetry() {
+		LoggedTracer.record("Vision");
+		SmartDashboard.putNumber(name + "/Num Stable Updates", numPoseStableUpdates);
+		SmartDashboard.putBoolean(name + "/Pose Stable", getPoseStable());
+	}
+
+	public static class LimelightConfig {
+		public String name = "no-name-assigned";
+		public Pose3d robotToCameraOffset = new Pose3d();
+		public Vector<N3> aprilTagVisionStdDevs = VecBuilder.fill(0.3, 0.3, 99999.0);
+	}
+}

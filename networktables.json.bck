@@ -1,0 +1,330 @@
+[
+  {
+    "name": "/SmartDashboard/TunableNumbers/Flywheel/kP",
+    "type": "double",
+    "value": 0.4,
+    "properties": {
+      "persistent": true
+    }
+  },
+  {
+    "name": "/SmartDashboard/TunableNumbers/Flywheel/kD",
+    "type": "double",
+    "value": 0.0,
+    "properties": {
+      "persistent": true
+    }
+  },
+  {
+    "name": "/SmartDashboard/TunableNumbers/Flywheel/kS",
+    "type": "double",
+    "value": 0.4,
+    "properties": {
+      "persistent": true
+    }
+  },
+  {
+    "name": "/SmartDashboard/TunableNumbers/Flywheel/kV",
+    "type": "double",
+    "value": 0.1175,
+    "properties": {
+      "persistent": true
+    }
+  },
+  {
+    "name": "/SmartDashboard/TunableNumbers/Flywheel/MaxAcceleration",
+    "type": "double",
+    "value": 250.0,
+    "properties": {
+      "persistent": true
+    }
+  },
+  {
+    "name": "/SmartDashboard/TunableNumbers/LaunchCalculator/DistancePresets/1.52m/HoodAngleDeg",
+    "type": "double",
+    "value": 30.0,
+    "properties": {
+      "persistent": true
+    }
+  },
+  {
+    "name": "/SmartDashboard/TunableNumbers/LaunchCalculator/DistancePresets/1.52m/FlywheelSpeed",
+    "type": "double",
+    "value": 120.43,
+    "properties": {
+      "persistent": true
+    }
+  },
+  {
+    "name": "/SmartDashboard/TunableNumbers/LaunchCalculator/DistancePresets/2.13m/HoodAngleDeg",
+    "type": "double",
+    "value": 5.0,
+    "properties": {
+      "persistent": true
+    }
+  },
+  {
+    "name": "/SmartDashboard/TunableNumbers/LaunchCalculator/DistancePresets/2.13m/FlywheelSpeed",
+    "type": "double",
+    "value": 130.9,
+    "properties": {
+      "persistent": true
+    }
+  },
+  {
+    "name": "/SmartDashboard/TunableNumbers/LaunchCalculator/DistancePresets/3.048m/HoodAngleDeg",
+    "type": "double",
+    "value": 10.0,
+    "properties": {
+      "persistent": true
+    }
+  },
+  {
+    "name": "/SmartDashboard/TunableNumbers/LaunchCalculator/DistancePresets/3.048m/FlywheelSpeed",
+    "type": "double",
+    "value": 146.61,
+    "properties": {
+      "persistent": true
+    }
+  },
+  {
+    "name": "/SmartDashboard/TunableNumbers/LaunchCalculator/DistancePresets/3.66m/HoodAngleDeg",
+    "type": "double",
+    "value": 15.0,
+    "properties": {
+      "persistent": true
+    }
+  },
+  {
+    "name": "/SmartDashboard/TunableNumbers/LaunchCalculator/DistancePresets/3.66m/FlywheelSpeed",
+    "type": "double",
+    "value": 149.23,
+    "properties": {
+      "persistent": true
+    }
+  },
+  {
+    "name": "/SmartDashboard/TunableNumbers/LaunchCalculator/DistancePresets/4.2672m/HoodAngleDeg",
+    "type": "double",
+    "value": 16.0,
+    "properties": {
+      "persistent": true
+    }
+  },
+  {
+    "name": "/SmartDashboard/TunableNumbers/LaunchCalculator/DistancePresets/4.2672m/FlywheelSpeed",
+    "type": "double",
+    "value": 157.08,
+    "properties": {
+      "persistent": true
+    }
+  },
+  {
+    "name": "/SmartDashboard/TunableNumbers/LaunchCalculator/DistancePresets/4.88m/HoodAngleDeg",
+    "type": "double",
+    "value": 14.0,
+    "properties": {
+      "persistent": true
+    }
+  },
+  {
+    "name": "/SmartDashboard/TunableNumbers/LaunchCalculator/DistancePresets/4.88m/FlywheelSpeed",
+    "type": "double",
+    "value": 164.4,
+    "properties": {
+      "persistent": true
+    }
+  },
+  {
+    "name": "/SmartDashboard/TunableNumbers/LaunchCalculator/DistancePresets/5.49m/HoodAngleDeg",
+    "type": "double",
+    "value": 9.0,
+    "properties": {
+      "persistent": true
+    }
+  },
+  {
+    "name": "/SmartDashboard/TunableNumbers/LaunchCalculator/DistancePresets/5.49m/FlywheelSpeed",
+    "type": "double",
+    "value": 172.79,
+    "properties": {
+      "persistent": true
+    }
+  },
+  {
+    "name": "/SmartDashboard/TunableNumbers/LaunchCalculator/Presets/Hub/HoodAngle",
+    "type": "double",
+    "value": 1.0,
+    "properties": {
+      "persistent": true
+    }
+  },
+  {
+    "name": "/SmartDashboard/TunableNumbers/LaunchCalculator/Presets/Hub/FlywheelSpeed",
+    "type": "double",
+    "value": 120.43,
+    "properties": {
+      "persistent": true
+    }
+  },
+  {
+    "name": "/SmartDashboard/TunableNumbers/LaunchCalculator/Presets/Tower/HoodAngle",
+    "type": "double",
+    "value": 5.0,
+    "properties": {
+      "persistent": true
+    }
+  },
+  {
+    "name": "/SmartDashboard/TunableNumbers/LaunchCalculator/Presets/Tower/FlywheelSpeed",
+    "type": "double",
+    "value": 130.9,
+    "properties": {
+      "persistent": true
+    }
+  },
+  {
+    "name": "/SmartDashboard/TunableNumbers/LaunchCalculator/Presets/Trench/HoodAngle",
+    "type": "double",
+    "value": 10.0,
+    "properties": {
+      "persistent": true
+    }
+  },
+  {
+    "name": "/SmartDashboard/TunableNumbers/LaunchCalculator/Presets/Trench/FlywheelSpeed",
+    "type": "double",
+    "value": 146.61,
+    "properties": {
+      "persistent": true
+    }
+  },
+  {
+    "name": "/SmartDashboard/TunableNumbers/LaunchCalculator/Presets/Outpost/HoodAngle",
+    "type": "double",
+    "value": 14.0,
+    "properties": {
+      "persistent": true
+    }
+  },
+  {
+    "name": "/SmartDashboard/TunableNumbers/LaunchCalculator/Presets/Outpost/FlywheelSpeed",
+    "type": "double",
+    "value": 164.4,
+    "properties": {
+      "persistent": true
+    }
+  },
+  {
+    "name": "/SmartDashboard/TunableNumbers/LaunchCalculator/DistancePresets/1.30m/HoodAngleDeg",
+    "type": "double",
+    "value": 15.0,
+    "properties": {
+      "persistent": true
+    }
+  },
+  {
+    "name": "/SmartDashboard/TunableNumbers/LaunchCalculator/DistancePresets/1.30m/FlywheelSpeed",
+    "type": "double",
+    "value": 255.1,
+    "properties": {
+      "persistent": true
+    }
+  },
+  {
+    "name": "/SmartDashboard/TunableNumbers/LaunchCalculator/DistancePresets/1.72m/HoodAngleDeg",
+    "type": "double",
+    "value": 20.0,
+    "properties": {
+      "persistent": true
+    }
+  },
+  {
+    "name": "/SmartDashboard/TunableNumbers/LaunchCalculator/DistancePresets/1.72m/FlywheelSpeed",
+    "type": "double",
+    "value": 267.66,
+    "properties": {
+      "persistent": true
+    }
+  },
+  {
+    "name": "/SmartDashboard/TunableNumbers/LaunchCalculator/DistancePresets/2.10m/HoodAngleDeg",
+    "type": "double",
+    "value": 20.0,
+    "properties": {
+      "persistent": true
+    }
+  },
+  {
+    "name": "/SmartDashboard/TunableNumbers/LaunchCalculator/DistancePresets/2.10m/FlywheelSpeed",
+    "type": "double",
+    "value": 273.95,
+    "properties": {
+      "persistent": true
+    }
+  },
+  {
+    "name": "/SmartDashboard/TunableNumbers/LaunchCalculator/DistancePresets/3.05m/HoodAngleDeg",
+    "type": "double",
+    "value": 21.0,
+    "properties": {
+      "persistent": true
+    }
+  },
+  {
+    "name": "/SmartDashboard/TunableNumbers/LaunchCalculator/DistancePresets/3.05m/FlywheelSpeed",
+    "type": "double",
+    "value": 299.08,
+    "properties": {
+      "persistent": true
+    }
+  },
+  {
+    "name": "/SmartDashboard/TunableNumbers/LaunchCalculator/DistancePresets/3.54m/HoodAngleDeg",
+    "type": "double",
+    "value": 23.0,
+    "properties": {
+      "persistent": true
+    }
+  },
+  {
+    "name": "/SmartDashboard/TunableNumbers/LaunchCalculator/DistancePresets/3.54m/FlywheelSpeed",
+    "type": "double",
+    "value": 312.9,
+    "properties": {
+      "persistent": true
+    }
+  },
+  {
+    "name": "/SmartDashboard/TunableNumbers/LaunchCalculator/DistancePresets/4.60m/HoodAngleDeg",
+    "type": "double",
+    "value": 31.0,
+    "properties": {
+      "persistent": true
+    }
+  },
+  {
+    "name": "/SmartDashboard/TunableNumbers/LaunchCalculator/DistancePresets/4.60m/FlywheelSpeed",
+    "type": "double",
+    "value": 317.3,
+    "properties": {
+      "persistent": true
+    }
+  },
+  {
+    "name": "/SmartDashboard/TunableNumbers/LaunchCalculator/DistancePresets/2.55m/FlywheelSpeed",
+    "type": "double",
+    "value": 185.0,
+    "properties": {
+      "persistent": true
+    }
+  },
+  {
+    "name": "/SmartDashboard/TunableNumbers/LaunchCalculator/DistancePresets/2.55m/HoodAngleDeg",
+    "type": "double",
+    "value": 28.0,
+    "properties": {
+      "persistent": true
+    }
+  }
+]

@@ -1,0 +1,88 @@
+package frc.robot.subsystems.vision;
+
+import edu.wpi.first.math.VecBuilder;
+import edu.wpi.first.math.Vector;
+import edu.wpi.first.math.geometry.Pose3d;
+import edu.wpi.first.math.geometry.Rotation3d;
+import edu.wpi.first.math.geometry.Translation3d;
+import edu.wpi.first.math.numbers.N3;
+import edu.wpi.first.units.Units;
+import edu.wpi.first.units.measure.Angle;
+import edu.wpi.first.units.measure.Distance;
+import frc.lib.bases.LimelightSubsystem.LimelightConfig;
+import frc.lib.io.VisionIOLimelight;
+import frc.lib.io.VisionIOLimelightSim;
+import frc.robot.Robot;
+import frc.robot.RobotConstants;
+
+public class LimelightConstants {
+	public static final int kEnabledPipeline = 0;
+	public static final int kDisabledPipeline = 1;
+	public static final Vector<N3> enabledVisionStdDevs = VecBuilder.fill(0.3, 0.3, 99999.0);
+
+	// Array of Limelight configurations
+	public static final LimelightConfig[] kLimelightConfigs;
+
+	static {
+		kLimelightConfigs = new LimelightConfig[3];
+		
+		
+		kLimelightConfigs[0] = createConfig(
+			"limelight-shooter",
+			new Pose3d(
+				new Translation3d(Units.Meters.of(-0.319004), Units.Meters.of(0), Units.Meters.of(0.185635)),
+				new Rotation3d(Units.Degree.of(0), Units.Degree.of(30), Units.Degree.of(180))
+			)
+		);
+		
+		
+		kLimelightConfigs[1] = createConfig(
+			"limelight-left",
+			new Pose3d(
+				new Translation3d(Units.Meters.of(0.064), Units.Meters.of(-0.319), Units.Meters.of(0.205)),
+				new Rotation3d(Units.Degree.of(0), Units.Degree.of(30.0), Units.Degree.of(90.0))
+			)
+		);
+
+		kLimelightConfigs[2] = createConfig(
+			"limelight-right",
+			new Pose3d(
+				new Translation3d(Units.Meters.of(0.064), Units.Meters.of(0.319), Units.Meters.of(0.205)),
+				new Rotation3d(Units.Degree.of(0), Units.Degree.of(30.0), Units.Degree.of(-90.0))
+			)
+		);
+		 
+		/*
+		// Back Left
+		kLimelightConfigs[2] = createConfig(
+			"limelight-right",
+			new Pose3d(
+				new Translation3d(Units.Inches.of(3.22), Units.Inches.of(9.443), Units.Inches.of(9.127)),
+				new Rotation3d(Units.Degree.of(0), Units.Degree.of(30.0), Units.Degree.of(-90.0))
+			)
+		);
+		*/
+		
+	}
+
+	private static LimelightConfig createConfig(String name, Pose3d robotToCameraOffset) {
+		LimelightConfig config = new LimelightConfig();
+		config.name = name;
+		config.robotToCameraOffset = robotToCameraOffset;
+		config.aprilTagVisionStdDevs = enabledVisionStdDevs;
+		return config;
+	}
+
+	public static final VisionIOLimelight getVisionIO() {
+		if (Robot.isReal()) {
+			return new VisionIOLimelight();
+		} else {
+			return new VisionIOLimelightSim();
+		}
+	}
+
+	public static final int agreedHeadingUpdatesThreshold = 100;
+	//public static final Angle agreedHeadingUpdateEpsilon = Units.Degrees.of(2.0);
+	public static final int agreedTranslationUpdatesThreshold = 100;
+	public static final Distance agreedTranslationUpdateEpsilon = Units.Centimeters.of(10.0);
+}
