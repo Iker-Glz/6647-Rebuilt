@@ -3,6 +3,8 @@ package frc.robot.subsystems.intakeDeploy;
 
 import static edu.wpi.first.units.Units.Degrees;
 
+import java.lang.Thread.State;
+
 import org.littletonrobotics.frc2026.Mock.Logger;
 
 import com.ctre.phoenix6.hardware.CANcoder;
@@ -10,6 +12,7 @@ import com.ctre.phoenix6.hardware.CANcoder;
 import edu.wpi.first.math.filter.Debouncer;
 import edu.wpi.first.units.Units;
 import edu.wpi.first.wpilibj.Alert;
+import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import frc.lib.bases.ServoMotorSubsystem;
@@ -41,7 +44,6 @@ public class IntakeDeploy extends ServoMotorSubsystem<MotorIOTalonFX>{
 		setCurrentPosition(Degrees.of(4.5));
 	}
 
-	
 
 	@Override
 	public void periodic(){
@@ -58,5 +60,37 @@ public class IntakeDeploy extends ServoMotorSubsystem<MotorIOTalonFX>{
 	}
     public Command retractCommand(){
 		return setpointCommandWithWait(RETRACTED).andThen(setpointCommand(IDLE));
+	}
+	public Command pulseCommand() {
+		return new Command() {
+			private Timer timer = new Timer();
+			private boolean deployPhase = true;
+
+			@Override
+			public void initialize() {
+				addRequirements(IntakeDeploy.this);
+				timer.restart();
+				applySetpoint(DEPLOY);
+				deployPhase = true;
+			}
+
+			@Override
+			public void execute() {
+				if (deployPhase && timer.hasElapsed(1.5)) {
+					applySetpoint(RETRACTED);
+					deployPhase = false;
+					timer.restart();
+				} else if (!deployPhase && timer.hasElapsed(1.5)) {
+					applySetpoint(DEPLOY);
+					deployPhase = true;
+					timer.restart();
+				}
+			}
+
+			@Override
+			public void end(boolean interrupted) {
+				applySetpoint(IDLE);
+			}
+		};
 	}
 }

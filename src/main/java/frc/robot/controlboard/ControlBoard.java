@@ -1,5 +1,7 @@
 package frc.robot.controlboard;
 
+import org.littletonrobotics.frc2026.launcher.LaunchCalculator;
+
 import com.ctre.phoenix6.swerve.SwerveRequest;
 
 import edu.wpi.first.math.geometry.Rotation2d;
@@ -44,7 +46,8 @@ public class ControlBoard extends SubsystemBase {
 			.onTrue(new IntakeCommand(IntakeCommand.Action.EXAUST));
 	
 		driver.rightTrigger(0.1)
-			.onTrue(new IntakeCommand(IntakeCommand.Action.FUELING));
+			.onTrue(new IntakeCommand(IntakeCommand.Action.FUELING)
+			.alongWith(IntakeDeploy.mInstance.pulseCommand()));
 		driver.a()
 			.onTrue(Hood.mInstance.setStateCommand(Hood.State.SHOOTING));
 		driver.x()
@@ -55,7 +58,25 @@ public class ControlBoard extends SubsystemBase {
 
 		operator.a()
 			.onTrue(IntakeDeploy.mInstance.retractCommand());
+			driver.rightBumper()
+			.onTrue(new InstantCommand(()->LaunchCalculator.getInstance().addHoodTuner()));
+		driver.leftBumper()
+			.onTrue(new InstantCommand(()->LaunchCalculator.getInstance().substractHoodTuner()));
 
+	}
+	public void TunerControls(){
+		driver.a()
+			.onTrue(Hood.mInstance.setStateCommand(Hood.State.SHOOTING));
+		driver.x()
+			.onTrue(Hood.mInstance.setStateCommand(Hood.State.IDLE));
+		driver.rightTrigger(0.1)
+			.onTrue(new InstantCommand(()->LaunchCalculator.getInstance().addFlywheelTuner()));
+		driver.leftTrigger(0.1)
+			.onTrue(new InstantCommand(()->LaunchCalculator.getInstance().substractFlywheelTuner()));
+		driver.rightBumper()
+			.onTrue(new InstantCommand(()->LaunchCalculator.getInstance().addHoodTuner()));
+		driver.leftBumper()
+			.onTrue(new InstantCommand(()->LaunchCalculator.getInstance().substractHoodTuner()));
 	}
 
 }

@@ -448,6 +448,7 @@ public abstract class MotorIO implements Sendable {
 			};
 			return new Setpoint(applier, Mode.MOTIONMAGIC, motionMagicSetpoint.baseUnitMagnitude());
 		}
+		
 
 		/**
 		 * Creates a setpoint to use PID control to go to a position.

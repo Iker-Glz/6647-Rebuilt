@@ -94,6 +94,9 @@ public class ServoMotorSubsystem<IO extends MotorIO> extends MotorSubsystem<IO> 
 						epsilonThreshold.in(io.unitType));
 	}
 
+
+	
+
 	/**
 	 * Determines whether the subsystem is near it's homing position.
 	 *
@@ -120,6 +123,9 @@ public class ServoMotorSubsystem<IO extends MotorIO> extends MotorSubsystem<IO> 
 	public double getSetpointDoubleInUnits() {
 		return io.getSetpointDoubleInUnits();
 	}
+
+
+	
 
 	/**
 	 * Determines whether the subsystem is near a given position.
