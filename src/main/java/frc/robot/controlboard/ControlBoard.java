@@ -58,25 +58,11 @@ public class ControlBoard extends SubsystemBase {
 
 		operator.a()
 			.onTrue(IntakeDeploy.mInstance.retractCommand());
-			driver.rightBumper()
-			.onTrue(new InstantCommand(()->LaunchCalculator.getInstance().addHoodTuner()));
-		driver.leftBumper()
-			.onTrue(new InstantCommand(()->LaunchCalculator.getInstance().substractHoodTuner()));
-
-	}
-	public void TunerControls(){
-		driver.a()
-			.onTrue(Hood.mInstance.setStateCommand(Hood.State.SHOOTING));
-		driver.x()
-			.onTrue(Hood.mInstance.setStateCommand(Hood.State.IDLE));
-		driver.rightTrigger(0.1)
-			.onTrue(new InstantCommand(()->LaunchCalculator.getInstance().addFlywheelTuner()));
-		driver.leftTrigger(0.1)
-			.onTrue(new InstantCommand(()->LaunchCalculator.getInstance().substractFlywheelTuner()));
 		driver.rightBumper()
-			.onTrue(new InstantCommand(()->LaunchCalculator.getInstance().addHoodTuner()));
+			.onTrue(new InstantCommand(()->LaunchCalculator.getInstance().incrementHoodAngleOffset(0.5)));
 		driver.leftBumper()
-			.onTrue(new InstantCommand(()->LaunchCalculator.getInstance().substractHoodTuner()));
+			.onTrue(new InstantCommand(()->LaunchCalculator.getInstance().incrementHoodAngleOffset(-0.5)));
+
 	}
 
 }

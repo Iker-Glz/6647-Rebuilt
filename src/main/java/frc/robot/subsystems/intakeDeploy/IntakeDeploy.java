@@ -89,7 +89,7 @@ public class IntakeDeploy extends ServoMotorSubsystem<MotorIOTalonFX>{
 
 			@Override
 			public void end(boolean interrupted) {
-				applySetpoint(IDLE);
+				applySetpoint(DEPLOY);
 			}
 		};
 	}

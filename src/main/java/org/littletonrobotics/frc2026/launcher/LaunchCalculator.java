@@ -3,19 +3,35 @@ package org.littletonrobotics.frc2026.launcher;
 import lombok.Getter;
 import lombok.experimental.ExtensionMethod;
 
+import static org.littletonrobotics.frc2026.launcher.LauncherConstants.robotToLauncher;
 import org.littletonrobotics.frc2026.FieldConstants;
 import org.littletonrobotics.frc2026.Mock.LoggedTunableNumber;
 import org.littletonrobotics.frc2026.Mock.Logger;
 import org.littletonrobotics.frc2026.Mock.RobotState;
 import org.littletonrobotics.frc2026.util.geometry.AllianceFlipUtil;
+import org.littletonrobotics.frc2026.util.geometry.Bounds;
 import org.littletonrobotics.frc2026.util.geometry.GeomUtil;
 
+import static edu.wpi.first.units.Units.Inches;
+import static edu.wpi.first.units.Units.Meters;
+import static edu.wpi.first.units.Units.Radians;
+import static edu.wpi.first.units.Units.RadiansPerSecond;
+import static edu.wpi.first.units.Units.Seconds;
+
+import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Translation2d;
+import edu.wpi.first.math.geometry.Twist2d;
+import edu.wpi.first.math.kinematics.ChassisSpeeds;
+import edu.wpi.first.math.util.Units;
 import edu.wpi.first.math.interpolation.InterpolatingDoubleTreeMap;
 import edu.wpi.first.math.interpolation.InterpolatingTreeMap;
 import edu.wpi.first.math.interpolation.InverseInterpolator;
+import edu.wpi.first.units.measure.Angle;
+import edu.wpi.first.units.measure.AngularVelocity;
+import edu.wpi.first.units.measure.Distance;
+import edu.wpi.first.units.measure.Time;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 
 @ExtensionMethod({GeomUtil.class})
@@ -23,62 +39,176 @@ public class LaunchCalculator {
     private static LaunchCalculator instance;
 
     @Getter private double hoodOffset = 0.0;
-    @Getter private double flywheelSpeedMultiplier = 1.0;
+    @Getter private double hoodTuneableValue = 4.5;
+    @Getter private double flywheelTuneableValue = 100.0;
 
-    public static LaunchCalculator getInstance() {
-        if (instance == null) {
-            instance = new LaunchCalculator();
-        }
-        return instance;
-    }
+    public record LaunchingParameters(
+            boolean isValid,
+            Rotation2d driveAngle,
+            AngularVelocity driveVelocity,
+            Angle hoodAngle,
+            AngularVelocity hoodVelocity,
+            AngularVelocity flywheelSpeed,
+            Distance distance,
+            Distance distanceNoLookahead,
+            Time timeOfFlight,
+            boolean passing) {}
 
-    private static final Translation2d kGoalPosition = new Translation2d(4.623220920562744,4.031761169433594);
+    public record LaunchPreset(
+            LoggedTunableNumber hoodAngleDeg,
+            LoggedTunableNumber flywheelSpeed) {}
+
+    public record LaunchParameters(
+            double hoodAngleDeg,
+            double flywheelSpeedRadS,
+            double distanceMeters) {}
+
+    public static final double hubPresetDistance = 0.96;
+    public static final double towerPresetDistance = 2.5;
+    public static final double trenchPresetDistance = 3.03;
+    public static final double outpostPresetDistance = 4.84;
+    public static final LaunchPreset hubPreset;
+    public static final LaunchPreset towerPreset;
+    public static final LaunchPreset trenchPreset;
+    public static final LaunchPreset outpostPreset;
+
+
+    private static final double minDistance;
+    private static final double maxDistance;
+    private static final double passingMinDistance;
+    private static final double passingMaxDistance;
+    private static final double phaseDelay;
+
+    private static final Translation2d kGoalPosition =
+            new Translation2d(4.623220920562744, 4.031761169433594);
+
+    private static final double hubPassLine =
+            FieldConstants.LinesHorizontal.rightBumpStart - Inches.of(10.875).in(Meters);
+    private static final double xPassTarget = Units.inchesToMeters(25);
+    private static final double yPassTarget = Units.inchesToMeters(50);
+
+    private static final Bounds towerBound =
+            new Bounds(0, Units.inchesToMeters(46),
+                    Units.inchesToMeters(129), Units.inchesToMeters(168));
+    private static final Bounds nearHubBound =
+            new Bounds(
+                    FieldConstants.LinesVertical.neutralZoneNear,
+                    FieldConstants.LinesVertical.neutralZoneNear + Units.inchesToMeters(65),
+                    FieldConstants.LinesHorizontal.rightBumpStart,
+                    FieldConstants.LinesHorizontal.leftBumpEnd);
+    private static final Bounds farHubBound =
+            new Bounds(
+                    FieldConstants.LinesVertical.oppAllianceZone,
+                    FieldConstants.fieldLength,
+                    FieldConstants.LinesHorizontal.rightBumpStart,
+                    FieldConstants.LinesHorizontal.leftBumpEnd);
 
     private static final InterpolatingTreeMap<Double, Rotation2d> hoodAngleMap =
-      new InterpolatingTreeMap<>(InverseInterpolator.forDouble(), Rotation2d::interpolate);
+            new InterpolatingTreeMap<>(InverseInterpolator.forDouble(), Rotation2d::interpolate);
     private static final InterpolatingDoubleTreeMap flywheelSpeedMap =
-      new InterpolatingDoubleTreeMap();
-    /* private static final InterpolatingDoubleTreeMap timeOfFlightMap = despues para shoot on the move si es que nos da tiempo
-      new InterpolatingDoubleTreeMap();*/
+            new InterpolatingDoubleTreeMap();
+    private static final InterpolatingDoubleTreeMap timeOfFlightMap =
+            new InterpolatingDoubleTreeMap();
+
+    private static final InterpolatingTreeMap<Double, Rotation2d> passingHoodAngleMap =
+            new InterpolatingTreeMap<>(InverseInterpolator.forDouble(), Rotation2d::interpolate);
+    private static final InterpolatingDoubleTreeMap passingFlywheelSpeedMap =
+            new InterpolatingDoubleTreeMap();
+    private static final InterpolatingDoubleTreeMap passingTimeOfFlightMap =
+            new InterpolatingDoubleTreeMap();
 
     static {
-        //(meters, degrees) unidades para que no se pierdan alex's
-        // hoodAngleMap.put(1.58, Rotation2d.fromDegrees(20.0));
+        minDistance = 0.9;
+        maxDistance = 4.9;
+        passingMinDistance = 0.0;
+        passingMaxDistance = 12.0;
+        phaseDelay = 0.03;
 
-        //(meters, rads/s) unidades para que no se pierdan alex's
-        // flywheelSpeedMap.put(1.58, 160.0);
+        double globalPlus = 5;
+        hoodAngleMap.put(0.96, Rotation2d.fromDegrees(10.0 + globalPlus));
+        hoodAngleMap.put(1.16, Rotation2d.fromDegrees(12.0 + globalPlus));
+        hoodAngleMap.put(1.58, Rotation2d.fromDegrees(19.0));
+        hoodAngleMap.put(2.07, Rotation2d.fromDegrees(22.5));
+        hoodAngleMap.put(2.37, Rotation2d.fromDegrees(23.0));
+        hoodAngleMap.put(2.47, Rotation2d.fromDegrees(24.0));
+        hoodAngleMap.put(2.70, Rotation2d.fromDegrees(25.0));
+        hoodAngleMap.put(2.94, Rotation2d.fromDegrees(26.0));
+        hoodAngleMap.put(3.48, Rotation2d.fromDegrees(26.0));
+        hoodAngleMap.put(3.92, Rotation2d.fromDegrees(29.0));
+        hoodAngleMap.put(4.35, Rotation2d.fromDegrees(31.0));
+        hoodAngleMap.put(4.84, Rotation2d.fromDegrees(33.0));
+
+        double globaltimes = 1.26;
+        flywheelSpeedMap.put(0.96, 150.0 * globaltimes);
+        flywheelSpeedMap.put(1.16, 155.0 * globaltimes);
+        flywheelSpeedMap.put(1.58, 160.0 * globaltimes);
+        flywheelSpeedMap.put(2.07, 165.0 * globaltimes);
+        flywheelSpeedMap.put(2.37, 210.0);
+        flywheelSpeedMap.put(2.47, 210.0);
+        flywheelSpeedMap.put(2.70, 210.0);
+        flywheelSpeedMap.put(2.94, 220.0);
+        flywheelSpeedMap.put(3.48, 225.0);
+        flywheelSpeedMap.put(3.92, 180.0 * globaltimes);
+        flywheelSpeedMap.put(4.35, 185.0 * globaltimes);
+        flywheelSpeedMap.put(4.84, 190.0 * globaltimes);
+
+        timeOfFlightMap.put(1.38, 0.90);
+        timeOfFlightMap.put(1.88, 1.09);
+        timeOfFlightMap.put(3.15, 1.11);
+        timeOfFlightMap.put(4.55, 1.12);
+        timeOfFlightMap.put(5.68, 1.16);
+
+        passingHoodAngleMap.put(5.46, Rotation2d.fromDegrees(38.0));
+        passingHoodAngleMap.put(6.62, Rotation2d.fromDegrees(38.0));
+        passingHoodAngleMap.put(7.80, Rotation2d.fromDegrees(38.0));
+
+        passingFlywheelSpeedMap.put(5.46, 160.0);
+        passingFlywheelSpeedMap.put(6.62, 180.0);
+        passingFlywheelSpeedMap.put(7.80, 200.0);
+
+        passingTimeOfFlightMap.put(passingMinDistance, 0.0);
+        passingTimeOfFlightMap.put(passingMaxDistance, 0.0);
+
+        hubPreset = new LaunchPreset(
+                new LoggedTunableNumber("LaunchCalculator/Presets/Hub/HoodAngle",
+                        hoodAngleMap.get(hubPresetDistance).getDegrees()),
+                new LoggedTunableNumber("LaunchCalculator/Presets/Hub/FlywheelSpeed",
+                        flywheelSpeedMap.get(hubPresetDistance)));
+        towerPreset = new LaunchPreset(
+                new LoggedTunableNumber("LaunchCalculator/Presets/Tower/HoodAngle",
+                        hoodAngleMap.get(towerPresetDistance).getDegrees()),
+                new LoggedTunableNumber("LaunchCalculator/Presets/Tower/FlywheelSpeed",
+                        flywheelSpeedMap.get(towerPresetDistance)));
+        trenchPreset = new LaunchPreset(
+                new LoggedTunableNumber("LaunchCalculator/Presets/Trench/HoodAngle",
+                        hoodAngleMap.get(trenchPresetDistance).getDegrees()),
+                new LoggedTunableNumber("LaunchCalculator/Presets/Trench/FlywheelSpeed",
+                        flywheelSpeedMap.get(trenchPresetDistance)));
+        outpostPreset = new LaunchPreset(
+                new LoggedTunableNumber("LaunchCalculator/Presets/Outpost/HoodAngle",
+                        hoodAngleMap.get(outpostPresetDistance).getDegrees()),
+                new LoggedTunableNumber("LaunchCalculator/Presets/Outpost/FlywheelSpeed",
+                        flywheelSpeedMap.get(outpostPresetDistance)));
     }
 
     private LaunchCalculator() {
-        edu.wpi.first.networktables.NetworkTableInstance.getDefault()
-                .getTable("SmartDashboard")
-                .getEntry("LaunchCalculator/HoodOffset")
-                .setDouble(4.5);
-        edu.wpi.first.networktables.NetworkTableInstance.getDefault()
-                .getTable("SmartDashboard")
-                .getEntry("LaunchCalculator/flywheelSpeedMultiplier")
-                .setDouble(100.0);
+        var nt = edu.wpi.first.networktables.NetworkTableInstance.getDefault()
+                .getTable("SmartDashboard");
+        nt.getEntry("LaunchCalculator/HoodOffset").setDouble(0.0);
+        nt.getEntry("LaunchCalculator/flywheelSpeedMultiplier").setDouble(100.0);
     }
-    double hoodTuneableValue=4.5;
-    double flywheelTuneableValue=100;
 
-    public void addHoodTuner(){
-        hoodTuneableValue=hoodTuneableValue+0.5;
+    public static LaunchCalculator getInstance() {
+        if (instance == null) instance = new LaunchCalculator();
+        return instance;
     }
-    public void substractHoodTuner(){
-        hoodTuneableValue=hoodTuneableValue-0.5;
-    }
-    public void addFlywheelTuner(){
-        flywheelTuneableValue=flywheelTuneableValue+50;
-    }
-    public void substractFlywheelTuner(){
-        flywheelTuneableValue=flywheelTuneableValue-50;
-    }
+
 
     public LaunchParameters calculate() {
-        // Esto es el @Config
-        hoodTuneableValue = SmartDashboard.getNumber("LaunchCalculator/hoodOffset", hoodTuneableValue);
-        flywheelTuneableValue = SmartDashboard.getNumber("LaunchCalculator/flywheelSpeedMultiplier", flywheelSpeedMultiplier);
+        hoodTuneableValue = SmartDashboard.getNumber(
+                "LaunchCalculator/HoodOffset", hoodTuneableValue);
+        flywheelTuneableValue = SmartDashboard.getNumber(
+                "LaunchCalculator/flywheelSpeedMultiplier", flywheelTuneableValue);
 
         Pose2d robotPose = RobotState.getInstance().getEstimatedPose();
         Translation2d goal = AllianceFlipUtil.apply(kGoalPosition);
@@ -87,36 +217,121 @@ public class LaunchCalculator {
                 robotPose.getX() - goal.getX(),
                 robotPose.getY() - goal.getY());
 
-        // double hoodDeg = hoodAngleMap.get(distance).getDegrees();
-        double tunedHoodDeg = hoodTuneableValue;
-        // double tunedHoodDeg = hoodDeg + hoodOffset;
-
-        // double flywheelRadS = flywheelSpeedMap.get(distance);
-        double tunedFlywheelRadS = flywheelTuneableValue;
+        double hoodDeg = hoodAngleMap.get(distance).getDegrees() + hoodOffset;
+        double flywheelRadS = flywheelSpeedMap.get(distance);
 
         Logger.recordOutput("LaunchCalculator/DistanceToGoal", distance);
-        Logger.recordOutput("LaunchCalculator/HoodAngleDeg", tunedHoodDeg);
-        Logger.recordOutput("LaunchCalculator/hoodOffset", hoodOffset);
-        Logger.recordOutput("LaunchCalculator/FlywheelRadS", tunedFlywheelRadS);
-        Logger.recordOutput("LaunchCalculator/FlywheelMultiplier", flywheelSpeedMultiplier);
-
+        Logger.recordOutput("LaunchCalculator/HoodAngleDeg", hoodDeg);
+        Logger.recordOutput("LaunchCalculator/HoodOffset", hoodOffset);
+        Logger.recordOutput("LaunchCalculator/FlywheelRadS", flywheelRadS);
         SmartDashboard.putNumber("LaunchCalculator/DistanceToGoal", distance);
 
-        return new LaunchParameters(
-                tunedHoodDeg,
-                tunedFlywheelRadS,
-                distance);
+        return new LaunchParameters(hoodDeg, flywheelRadS, distance);
     }
 
-    public record LaunchParameters(
-            double hoodAngleDeg,
-            double flywheelSpeedRadS,
-            double distanceMeters) {
+    private LaunchingParameters latestParameters = null;
+
+    public LaunchingParameters getParameters() {
+        boolean passing =
+                AllianceFlipUtil.applyX(RobotState.getInstance().getEstimatedPose().getX())
+                        > FieldConstants.LinesVertical.hubCenter;
+        if (latestParameters != null) return latestParameters;
+
+        Pose2d estimatedPose = RobotState.getInstance().getEstimatedPose();
+        ChassisSpeeds robotRelativeVelocity = RobotState.getInstance().getRobotVelocity();
+        estimatedPose = estimatedPose.exp(new Twist2d(
+                robotRelativeVelocity.vxMetersPerSecond * phaseDelay,
+                robotRelativeVelocity.vyMetersPerSecond * phaseDelay,
+                robotRelativeVelocity.omegaRadiansPerSecond * phaseDelay));
+
+        Translation2d target = AllianceFlipUtil.apply(
+                passing ? getPassingTarget() : kGoalPosition);
+        Pose2d launcherPosition = estimatedPose.transformBy(robotToLauncher.toTransform2d());
+        double launcherToTargetDistance = target.getDistance(launcherPosition.getTranslation());
+
+        double launcherVelocityX = RobotState.getInstance().getFieldVelocity().vxMetersPerSecond;
+        double launcherVelocityY = RobotState.getInstance().getFieldVelocity().vyMetersPerSecond;
+
+        double timeOfFlight = passing
+                ? passingTimeOfFlightMap.get(launcherToTargetDistance)
+                : timeOfFlightMap.get(launcherToTargetDistance);
+        Pose2d lookaheadPose = launcherPosition;
+        double lookaheadLauncherToTargetDistance = launcherToTargetDistance;
+
+        for (int i = 0; i < 20; i++) {
+            timeOfFlight = passing
+                    ? passingTimeOfFlightMap.get(lookaheadLauncherToTargetDistance)
+                    : timeOfFlightMap.get(lookaheadLauncherToTargetDistance);
+            lookaheadPose = new Pose2d(
+                    launcherPosition.getTranslation().plus(new Translation2d(
+                            launcherVelocityX * timeOfFlight,
+                            launcherVelocityY * timeOfFlight)),
+                    launcherPosition.getRotation());
+            lookaheadLauncherToTargetDistance = target.getDistance(lookaheadPose.getTranslation());
+        }
+
+        double hoodAngle = passing
+                ? passingHoodAngleMap.get(lookaheadLauncherToTargetDistance).getRadians()
+                : hoodAngleMap.get(lookaheadLauncherToTargetDistance).getRadians();
+
+        var flippedPose = AllianceFlipUtil.apply(estimatedPose);
+        boolean outsideOfBadBoxes = !(
+                towerBound.contains(flippedPose.getTranslation())
+                        || nearHubBound.contains(flippedPose.getTranslation())
+                        || farHubBound.contains(flippedPose.getTranslation()));
+
+        latestParameters = new LaunchingParameters(
+                outsideOfBadBoxes
+                        && lookaheadLauncherToTargetDistance >= (passing ? passingMinDistance : minDistance)
+                        && lookaheadLauncherToTargetDistance <= (passing ? passingMaxDistance : maxDistance),
+                Rotation2d.kZero,      
+                RadiansPerSecond.of(0), 
+                Radians.of(hoodAngle + Units.degreesToRadians(hoodOffset)),
+                RadiansPerSecond.of(0),
+                RadiansPerSecond.of(passing
+                        ? passingFlywheelSpeedMap.get(lookaheadLauncherToTargetDistance)
+                        : flywheelSpeedMap.get(lookaheadLauncherToTargetDistance)),
+                Meters.of(lookaheadLauncherToTargetDistance),
+                Meters.of(launcherToTargetDistance),
+                Seconds.of(timeOfFlight),
+                passing);
+
+        Logger.recordOutput("LaunchCalculator/TargetPose",
+                new Pose2d(target, Rotation2d.kZero));
+        Logger.recordOutput("LaunchCalculator/LookaheadPose", lookaheadPose);
+        Logger.recordOutput("LaunchCalculator/LookaheadDistance", lookaheadLauncherToTargetDistance);
+
+        return latestParameters;
     }
+
+    public void clearLaunchingParameters() {
+        latestParameters = null;
+    }
+
 
     public void incrementHoodAngleOffset(double incrementDegrees) {
         hoodOffset += incrementDegrees;
-        SmartDashboard.putNumber("LaunchCalculator/hoodOffset", hoodOffset);
+        SmartDashboard.putNumber("LaunchCalculator/HoodOffset", hoodOffset);
     }
-    
+
+    public Translation2d getPassingTarget() {
+        double flippedY = AllianceFlipUtil.apply(
+                RobotState.getInstance().getEstimatedPose()).getY();
+        boolean mirror = flippedY > FieldConstants.LinesHorizontal.center;
+
+        if (FieldConstants.fieldWidth - hubPassLine > flippedY && flippedY > hubPassLine) {
+            double interpolateZoneAmount =
+                    ((mirror ? FieldConstants.fieldWidth - flippedY : flippedY) - hubPassLine)
+                            / (FieldConstants.LinesHorizontal.center - hubPassLine);
+            double unflippedPoseY = mirror
+                    ? FieldConstants.fieldWidth - MathUtil.interpolate(
+                    yPassTarget, passingMinDistance, interpolateZoneAmount)
+                    : MathUtil.interpolate(yPassTarget, passingMinDistance, interpolateZoneAmount);
+            return AllianceFlipUtil.apply(new Translation2d(xPassTarget, unflippedPoseY));
+        }
+
+        return AllianceFlipUtil.apply(new Translation2d(
+                xPassTarget,
+                mirror ? FieldConstants.fieldWidth - yPassTarget : yPassTarget));
+    }
 }
