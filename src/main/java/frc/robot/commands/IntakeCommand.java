@@ -23,6 +23,7 @@ import frc.lib.util.ShooterPolynomial;
 import frc.lib.util.Util;
 import frc.robot.Robot;
 import frc.robot.subsystems.intake.Intake;
+import frc.robot.subsystems.intakeDeploy.IntakeDeploy;
 import frc.robot.subsystems.indexerTubes.IndexerTubes;
 import frc.robot.subsystems.shooterIndexer.ShooterIndexer;
 import lombok.experimental.ExtensionMethod;
@@ -34,14 +35,15 @@ public class IntakeCommand extends Command {
         IDLE,
         INTAKE,
         EXAUST,
-        FUELING
+        FUELING,
+        SAVE
     }
 
     public Action action;
 
 	public IntakeCommand(Action action) {
         this.action=action;
-        addRequirements(Intake.mInstance, IndexerTubes.mInstance, ShooterIndexer.mInstance);
+        addRequirements(Intake.mInstance, IndexerTubes.mInstance, ShooterIndexer.mInstance, IntakeDeploy.mInstance);
     }
 
 
@@ -63,6 +65,7 @@ public class IntakeCommand extends Command {
             case INTAKE:
                 Intake.mInstance.setState(Intake.State.INTAKING);
                 IndexerTubes.mInstance.setState(IndexerTubes.State.FUELING);
+                IntakeDeploy.mInstance.deployCommand();
                 break;
             case EXAUST:
                 Intake.mInstance.setState(Intake.State.OUTTAKING);
@@ -73,6 +76,7 @@ public class IntakeCommand extends Command {
                 Intake.mInstance.setState(Intake.State.FUELING);
                 IndexerTubes.mInstance.setState(IndexerTubes.State.FUELING);
                 ShooterIndexer.mInstance.applySetpoint(ShooterIndexer.SHOOTING);
+                IntakeDeploy.mInstance.pulseCommand();
                 break;
         }
     }

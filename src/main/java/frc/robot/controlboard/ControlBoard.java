@@ -39,15 +39,15 @@ public class ControlBoard extends SubsystemBase {
 
 	public void driverControls() {
 		driver.leftTrigger(0.1)
-			 .whileTrue(new IntakeCommand(IntakeCommand.Action.INTAKE)
-			 .alongWith(IntakeDeploy.mInstance.deployCommand()));
+			 .whileTrue(new IntakeCommand(IntakeCommand.Action.INTAKE));
 
 		driver.povDown()
 			.onTrue(new IntakeCommand(IntakeCommand.Action.EXAUST));
 	
 		driver.rightTrigger(0.1)
-			.onTrue(new IntakeCommand(IntakeCommand.Action.FUELING)
-			.alongWith(IntakeDeploy.mInstance.pulseCommand()));
+			.onTrue(new IntakeCommand(IntakeCommand.Action.FUELING));
+
+			
 		driver.a()
 			.onTrue(Hood.mInstance.setStateCommand(Hood.State.SHOOTING));
 		driver.x()
