@@ -58,9 +58,9 @@ public class Robot extends TimedRobot {
 		ControlBoard.mInstance.configureBindings();
 
 	for (SubsystemBase s : new SubsystemBase[] {
-			IntakeDeploy.mInstance, // Intake Pivot
-			ShooterIndexer.mInstance, // Indexer
-			Intake.mInstance, // IntakeDexer
+			IntakeDeploy.mInstance,
+			ShooterIndexer.mInstance,
+			Intake.mInstance,
 			Hood.mInstance,
 			Shooter.mInstance,
 			Drive.mInstance,

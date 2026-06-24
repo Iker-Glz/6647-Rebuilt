@@ -19,6 +19,7 @@ import static edu.wpi.first.units.Units.RadiansPerSecond;
 import static edu.wpi.first.units.Units.Seconds;
 
 import edu.wpi.first.math.MathUtil;
+import edu.wpi.first.math.filter.LinearFilter;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Translation2d;
@@ -34,13 +35,26 @@ import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.units.measure.Time;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 
+import java.util.List;
+
 @ExtensionMethod({GeomUtil.class})
 public class LaunchCalculator {
     private static LaunchCalculator instance;
 
+    private static final double loopPeriodSecs = 0.02;
+
     @Getter private double hoodOffset = 0.0;
     @Getter private double hoodTuneableValue = 4.5;
     @Getter private double flywheelTuneableValue = 100.0;
+
+    // para shoot on the move    
+    private final LinearFilter hoodAngleFilter =
+            LinearFilter.movingAverage((int) (0.4 / loopPeriodSecs));
+    private final LinearFilter driveAngleFilter =
+            LinearFilter.movingAverage((int) (1.5 / loopPeriodSecs));
+
+    private double lastHoodAngle = Double.NaN;
+    private Rotation2d lastDriveAngle = null;
 
     public record LaunchingParameters(
             boolean isValid,
@@ -63,15 +77,14 @@ public class LaunchCalculator {
             double flywheelSpeedRadS,
             double distanceMeters) {}
 
-    public static final double hubPresetDistance = 0.96;
-    public static final double towerPresetDistance = 2.5;
-    public static final double trenchPresetDistance = 3.03;
+    public static final double hubPresetDistance     = 0.96;
+    public static final double towerPresetDistance   = 2.5;
+    public static final double trenchPresetDistance  = 3.03;
     public static final double outpostPresetDistance = 4.84;
     public static final LaunchPreset hubPreset;
     public static final LaunchPreset towerPreset;
     public static final LaunchPreset trenchPreset;
     public static final LaunchPreset outpostPreset;
-
 
     private static final double minDistance;
     private static final double maxDistance;
@@ -103,6 +116,7 @@ public class LaunchCalculator {
                     FieldConstants.LinesHorizontal.rightBumpStart,
                     FieldConstants.LinesHorizontal.leftBumpEnd);
 
+
     private static final InterpolatingTreeMap<Double, Rotation2d> hoodAngleMap =
             new InterpolatingTreeMap<>(InverseInterpolator.forDouble(), Rotation2d::interpolate);
     private static final InterpolatingDoubleTreeMap flywheelSpeedMap =
@@ -117,12 +131,16 @@ public class LaunchCalculator {
     private static final InterpolatingDoubleTreeMap passingTimeOfFlightMap =
             new InterpolatingDoubleTreeMap();
 
+    private static final List<Double> mapDistances = List.of(
+            0.96, 1.16, 1.58, 2.07, 2.37, 2.47, 2.70, 2.94, 3.48, 3.92, 4.35, 4.84);
+
+
     static {
-        minDistance = 0.9;
-        maxDistance = 4.9;
+        minDistance      = 0.9;
+        maxDistance      = 4.9;
         passingMinDistance = 0.0;
         passingMaxDistance = 12.0;
-        phaseDelay = 0.03;
+        phaseDelay       = 0.03;
 
         double globalPlus = 5;
         hoodAngleMap.put(0.96, Rotation2d.fromDegrees(10.0 + globalPlus));
@@ -203,7 +221,6 @@ public class LaunchCalculator {
         return instance;
     }
 
-
     public LaunchParameters calculate() {
         hoodTuneableValue = SmartDashboard.getNumber(
                 "LaunchCalculator/HoodOffset", hoodTuneableValue);
@@ -237,6 +254,7 @@ public class LaunchCalculator {
                         > FieldConstants.LinesVertical.hubCenter;
         if (latestParameters != null) return latestParameters;
 
+        // mas acurracy en la pos del robot
         Pose2d estimatedPose = RobotState.getInstance().getEstimatedPose();
         ChassisSpeeds robotRelativeVelocity = RobotState.getInstance().getRobotVelocity();
         estimatedPose = estimatedPose.exp(new Twist2d(
@@ -252,6 +270,7 @@ public class LaunchCalculator {
         double launcherVelocityX = RobotState.getInstance().getFieldVelocity().vxMetersPerSecond;
         double launcherVelocityY = RobotState.getInstance().getFieldVelocity().vyMetersPerSecond;
 
+        // time of flight si preguntan para que es el for es para mas especifico osea medir el time of flight varias veces
         double timeOfFlight = passing
                 ? passingTimeOfFlightMap.get(launcherToTargetDistance)
                 : timeOfFlightMap.get(launcherToTargetDistance);
@@ -270,9 +289,29 @@ public class LaunchCalculator {
             lookaheadLauncherToTargetDistance = target.getDistance(lookaheadPose.getTranslation());
         }
 
+        Pose2d lookaheadRobotPose =
+                lookaheadPose.transformBy(robotToLauncher.toTransform2d().inverse());
+        Rotation2d driveAngle = getDriveAngleWithLauncherOffset(lookaheadRobotPose, target);
+        Logger.recordOutput("LaunchCalculator/LookaheadRobotPose", lookaheadRobotPose);
+
         double hoodAngle = passing
                 ? passingHoodAngleMap.get(lookaheadLauncherToTargetDistance).getRadians()
                 : hoodAngleMap.get(lookaheadLauncherToTargetDistance).getRadians();
+
+        // First-run guard: filters need a previous value to compute a delta.
+        // On the first call both lastX values are uninitialized, so we seed
+        // them with the current value, producing a velocity output of zero.
+        if (lastDriveAngle == null) lastDriveAngle = driveAngle;
+        if (Double.isNaN(lastHoodAngle)) lastHoodAngle = hoodAngle;
+
+        // velocidad para ajustar hood y drive angle para shoot on the move
+        double hoodVelocity = hoodAngleFilter.calculate(
+                (hoodAngle - lastHoodAngle) / loopPeriodSecs);
+        lastHoodAngle = hoodAngle;
+
+        double driveVelocity = driveAngleFilter.calculate(
+                driveAngle.minus(lastDriveAngle).getRadians() / loopPeriodSecs);
+        lastDriveAngle = driveAngle;
 
         var flippedPose = AllianceFlipUtil.apply(estimatedPose);
         boolean outsideOfBadBoxes = !(
@@ -284,10 +323,10 @@ public class LaunchCalculator {
                 outsideOfBadBoxes
                         && lookaheadLauncherToTargetDistance >= (passing ? passingMinDistance : minDistance)
                         && lookaheadLauncherToTargetDistance <= (passing ? passingMaxDistance : maxDistance),
-                Rotation2d.kZero,      
-                RadiansPerSecond.of(0), 
+                driveAngle,
+                RadiansPerSecond.of(driveVelocity),
                 Radians.of(hoodAngle + Units.degreesToRadians(hoodOffset)),
-                RadiansPerSecond.of(0),
+                RadiansPerSecond.of(hoodVelocity),
                 RadiansPerSecond.of(passing
                         ? passingFlywheelSpeedMap.get(lookaheadLauncherToTargetDistance)
                         : flywheelSpeedMap.get(lookaheadLauncherToTargetDistance)),
@@ -299,15 +338,73 @@ public class LaunchCalculator {
         Logger.recordOutput("LaunchCalculator/TargetPose",
                 new Pose2d(target, Rotation2d.kZero));
         Logger.recordOutput("LaunchCalculator/LookaheadPose", lookaheadPose);
-        Logger.recordOutput("LaunchCalculator/LookaheadDistance", lookaheadLauncherToTargetDistance);
+        Logger.recordOutput("LaunchCalculator/LookaheadDistance",
+                lookaheadLauncherToTargetDistance);
 
         return latestParameters;
+    }
+
+    private static Rotation2d getDriveAngleWithLauncherOffset(
+            Pose2d robotPose, Translation2d target) {
+        Rotation2d fieldToHubAngle = target.minus(robotPose.getTranslation()).getAngle();
+        Rotation2d hubAngle = new Rotation2d(Math.asin(MathUtil.clamp(
+                robotToLauncher.getTranslation().getY()
+                        / target.getDistance(robotPose.getTranslation()),
+                -1.0, 1.0)));
+        return fieldToHubAngle.plus(hubAngle).plus(robotToLauncher.getRotation().toRotation2d());
+    }
+
+    // para autos xd
+    public static Pose2d getStationaryAimedPose(Translation2d robotTranslation, boolean forceBlue) {
+        Translation2d target = FieldConstants.Hub.topCenterPoint.toTranslation2d();
+        if (!forceBlue) target = AllianceFlipUtil.apply(target);
+        return new Pose2d(robotTranslation,
+                getDriveAngleWithLauncherOffset(robotTranslation.toPose2d(), target));
+    }
+
+    // para autos otravez xd
+    public static double getNearestMapDistance(double currentDistance) {
+        double nearest = mapDistances.get(0);
+        double nearestDelta = Math.abs(currentDistance - nearest);
+        for (double d : mapDistances) {
+            double delta = Math.abs(currentDistance - d);
+            if (delta < nearestDelta) {
+                nearest = d;
+                nearestDelta = delta;
+            }
+        }
+        return nearest;
+    }
+
+    // para autos otravez xd
+    public Pose2d getPoseAtNearestMapDistance() {
+        Pose2d estimatedPose = RobotState.getInstance().getEstimatedPose();
+        Translation2d target = AllianceFlipUtil.apply(kGoalPosition);
+        double currentDistance = target.getDistance(estimatedPose.getTranslation());
+        double desiredDistance = getNearestMapDistance(currentDistance);
+
+        Translation2d robotToTarget = target.minus(estimatedPose.getTranslation());
+        Translation2d targetToRobot = robotToTarget.times(-1.0 / currentDistance * desiredDistance);
+        Translation2d goalTranslation = target.plus(targetToRobot);
+
+        return getStationaryAimedPose(goalTranslation, false);
+    }
+
+    public static double getMinTimeOfFlight() {
+        return timeOfFlightMap.get(minDistance);
+    }
+
+    public static double getMaxTimeOfFlight() {
+        return timeOfFlightMap.get(maxDistance);
+    }
+
+    public double getNaiveTOF(double distance) {
+        return timeOfFlightMap.get(distance);
     }
 
     public void clearLaunchingParameters() {
         latestParameters = null;
     }
-
 
     public void incrementHoodAngleOffset(double incrementDegrees) {
         hoodOffset += incrementDegrees;
