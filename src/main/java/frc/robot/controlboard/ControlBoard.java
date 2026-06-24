@@ -11,6 +11,7 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import frc.robot.commands.IntakeCommand;
+import frc.robot.commands.ShootCommand;
 import frc.robot.subsystems.drive.Drive;
 import frc.robot.subsystems.hood.Hood;
 import frc.robot.subsystems.indexerTubes.IndexerTubes;
@@ -45,9 +46,9 @@ public class ControlBoard extends SubsystemBase {
 			.onTrue(new IntakeCommand(IntakeCommand.Action.EXAUST));
 	
 		driver.rightTrigger(0.1)
-			.onTrue(new IntakeCommand(IntakeCommand.Action.FUELING));
+			.onTrue(new ShootCommand(null));
 
-			
+
 		driver.a()
 			.onTrue(Hood.mInstance.setStateCommand(Hood.State.SHOOTING));
 		driver.x()

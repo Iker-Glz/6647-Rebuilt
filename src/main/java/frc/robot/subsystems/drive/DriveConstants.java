@@ -3,8 +3,6 @@ package frc.robot.subsystems.drive;
 import com.ctre.phoenix6.swerve.SwerveModule.DriveRequestType;
 import com.ctre.phoenix6.swerve.SwerveRequest.ForwardPerspectiveValue;
 import com.ctre.phoenix6.swerve.SwerveRequest;
-import edu.wpi.first.math.controller.PIDController;
-import edu.wpi.first.math.filter.Debouncer;
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.controller.ProfiledPIDController;
 import edu.wpi.first.math.geometry.Pose2d;
@@ -29,10 +27,6 @@ import frc.robot.Robot;
 import frc.robot.RobotConstants;
 import frc.robot.Shift;
 import frc.robot.controlboard.ControlBoardConstants;
-import frc.robot.subsystems.hood.Hood;
-import frc.robot.subsystems.shooter.Shooter;
-import org.littletonrobotics.frc2026.util.geometry.GeomUtil;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -65,18 +59,15 @@ public class DriveConstants {
 	public static final LinearVelocity kScoringTranslationMaxSpeed = Units.Centimeters.of(15.0).per(Units.Seconds);
 	public static final AngularVelocity kScoringRotationMaxSpeed = Units.Degrees.of(7.0).per(Units.Seconds);
 
-	public static final double kCORMinErrorDeg = 15.0;
-	public static final double kCORMaxErrorDeg = 30.0;
-
 	public static void exitController(ProfiledPIDController controller) {
 		controller.reset(controller.getGoal());
 	}
 
 	private static SynchronousPIDF getAutoAlignHeadingController() {
 		SynchronousPIDF controller = new SynchronousPIDF(
-				6.7, // Proportional
+				5.0, // Proportional
 				0.0, // Integral
-				0.1 // Derivative
+				0.0 // Derivative
 		);
 		controller.setInputRange(-0.5, 0.5);
 		controller.setMaxAbsoluteOutput(kMaxAngularRate.in(Units.RotationsPerSecond));
@@ -140,9 +131,9 @@ public class DriveConstants {
 
 	private static SynchronousPIDF getChoreoHeadingController() {
 		SynchronousPIDF controller = new SynchronousPIDF(
-				6.7, // Proportional
+				5.2, // Proportional
 				0.0, // Integral
-				0.1 // Derivative
+				0.0 // Derivative
 		);
 		controller.setInputRange(0, 360);
 		return controller;
@@ -176,15 +167,9 @@ public class DriveConstants {
 	public static final SwerveRequest.FieldCentricFacingAngle teleopRequestFacingAngle = new SwerveRequest.FieldCentricFacingAngle()
 			.withDriveRequestType(DriveRequestType.OpenLoopVoltage).withForwardPerspective(ForwardPerspectiveValue.BlueAlliance);
 
-	private static final SwerveRequest.ApplyFieldSpeeds corFieldSpeedsRequest = new SwerveRequest.ApplyFieldSpeeds()
-			.withDriveRequestType(DriveRequestType.OpenLoopVoltage);
-
-	private static final PIDController corHeadingController = new PIDController(3.4, 0, 0.2);
-
 	static {
-		teleopRequestFacingAngle.HeadingController.setPID(6.95, 0, 0.123);
+		teleopRequestFacingAngle.HeadingController.setPID(7.0, 0, 0);
 		teleopRequestFacingAngle.HeadingController.enableContinuousInput(-Math.PI, Math.PI);
-		corHeadingController.enableContinuousInput(-Math.PI, Math.PI);
 	}
 
 	public static final boolean kUseFacingAngleControl = true;
@@ -202,11 +187,18 @@ public class DriveConstants {
 	public static Supplier<Rotation2d> supplierDirection = null;
 	public static Rotation2d targetDirection = null;
 
-	private static final Debouncer spunUpDebouncer = new Debouncer(0.1, Debouncer.DebounceType.kFalling);
-	private static boolean hasInitiallySpunUp = false;
-
 	static{
 		SmartDashboard.putBoolean("Ignore Shift", false);
+	}
+
+	public static boolean inTolerance() {
+		double matchTime = DriverStation.getMatchTime();
+		Shift shift = Shift.lookup(matchTime);
+		boolean ignoreShift = SmartDashboard.getBoolean("Ignore Shift", false);
+		if(!ignoreShift && DriverStation.isTeleop() && Shift.inGame() && !shift.isHubActive(matchTime)) return false;
+		//Logger.recordOutput("tolerance1", Drive.mInstance.getHeading().getDegrees());
+		//Logger.recordOutput("tolerance2", supplierDirection.get().getDegrees());
+		return Util.epsilonEquals(Drive.mInstance.getHeading(), supplierDirection.get(), Degrees.of(6.0));// 6.7
 	}
 
 	public static final UnaryOperator<SwerveRequest> teleopRequestUpdater = (SwerveRequest request) -> {
@@ -223,7 +215,7 @@ public class DriveConstants {
 		double yFancy = getDeadbandedStick(yDesiredRaw);
 		double rotFancy = getDeadbandedStick(rotDesiredRaw);
 
-		if ((Robot.isSimulation() && false) && !robotOrientedActive) {
+		if ((Robot.isSimulation() || false) && !robotOrientedActive) {
 			int station = DriverStation.getLocation().orElse(1);
 			Translation2d driverStationLocation = new Translation2d(-0.28712379932403564, 6.643043041229248);
 			if (station == 2)
@@ -285,15 +277,11 @@ public class DriveConstants {
 		// If point-to-point is active, robot is at heading setpoint, and joysticks are untouched, brake
 		boolean joysticksUntouched = Math.abs(xFancy) == 0.0 && Math.abs(yFancy) == 0.0 && Math.abs(rotFancy) == 0.0
 				&& rightStickMag <= ControlBoardConstants.stickDeadband;
+		if (pointToPointActive && inTolerance() && joysticksUntouched) {
+			return new SwerveRequest.SwerveDriveBrake();
+		}
 
 		if (targetDirection != null) {
-			//if (pointToPointActive) {
-			//	return applyCORAutoaim(
-			//			maxSpeed.times(finalX).in(Units.MetersPerSecond),
-			//			maxSpeed.times(finalY).in(Units.MetersPerSecond),
-			//			targetDirection);
-			//}
-
 			return teleopRequestFacingAngle
 					.withVelocityX(maxSpeed.times(finalX))
 					.withVelocityY(maxSpeed.times(finalY))
@@ -309,18 +297,6 @@ public class DriveConstants {
 					.withRotationalRate(maxRot.times(rotFancy).times(0.30));
 		}
 	};
-
-	/**
-	 * Computes COR-corrected field speeds for hub autoaim. Owns the full (vx, vy, omega)
-	 * pipeline so the COR transform and commanded omega are in sync.
-	 *
-	 * <p>Near aligned (&lt;15° error): full COR at shooter — small corrections keep the
-	 * launcher planted on target instead of jostling it sideways.
-	 *
-	 * <p>Far off (&gt;30° error): normal robot-center rotation — big gross spins would
-	 * swing the chassis wildly if pivoting around the shooter offset.
-	 */
-	
 
 	public static double getDeadbandedStick(double rawValue) {
 		if (Math.abs(rawValue) < ControlBoardConstants.stickDeadband) {
@@ -463,6 +439,136 @@ public class DriveConstants {
 
 	public static final AngularVelocity maxVelocityStableThreshold = Units.DegreesPerSecond.of(10.0);
 	public static final Angle maxPitchStableThreshold = Units.Degrees.of(5.0);
+
+	public static final LinearAcceleration kMaxAccelTippy = kMaxAcceleration.div(3.0);
+	public static final LinearAcceleration kMaxAccelVeryTippy = kMaxAcceleration.div(5.0);
+
+	public static final SynchronousPIDF mAutoAlignTippyHeadingController = getAutoAlignTippyHeadingController();
+	public static final SynchronousPIDF mAutoAlignTippyTranslationController = getAutoAlignTippyTranslationController();
+
+	public static final SynchronousPIDF mAutoAlignVeryTippyHeadingController = getAutoAlignVeryTippyHeadingController();
+	public static final SynchronousPIDF mAutoAlignVeryTippyTranslationController = getAutoAlignVeryTippyTranslationController();
+
+	public static final Time elevatorRaiseTimeNet = Units.Seconds.of(0.75);
+	public static final Distance distanceToStartSlowingNet = Units.Meters.of(Util.calculateDistanceToStartDeccel(
+			kMaxSpeed.in(Units.MetersPerSecond),
+			kMaxAcceleration.in(Units.MetersPerSecondPerSecond),
+			kMaxAccelVeryTippy.in(Units.MetersPerSecondPerSecond),
+			elevatorRaiseTimeNet.in(Units.Seconds)));
+	public static final Distance distanceToRaiseElevatorNet = Units.Meters.of(Util.calculatDistanceToRaiseElevator(
+			kMaxAccelVeryTippy.in(Units.MetersPerSecondPerSecond), elevatorRaiseTimeNet.in(Units.Seconds)));
+
+	public static final Time elevatorRaiseTimeL4 = Units.Seconds.of(0.65);
+	public static final Distance distanceToStartSlowingL4 = Units.Meters.of(Util.calculateDistanceToStartDeccel(
+			kMaxSpeed.in(Units.MetersPerSecond),
+			kMaxAcceleration.in(Units.MetersPerSecondPerSecond),
+			kMaxAccelTippy.in(Units.MetersPerSecondPerSecond),
+			elevatorRaiseTimeL4.in(Units.Seconds)));
+	public static final Distance distanceToRaiseElevatorL4 = Units.Meters.of(Util.calculatDistanceToRaiseElevator(
+			kMaxAccelTippy.in(Units.MetersPerSecondPerSecond), elevatorRaiseTimeL4.in(Units.Seconds)));
+
+	// public static final Time elevatorRaiseTimeL3 = Units.Seconds.of(0.35);
+	public static final Distance distanceToStartSlowingL3 = Units.Meters.of(999.0);
+	public static final Distance distanceToRaiseElevatorL3 = Units.Meters.of(999.0);
+
+	// public static final Time elevatorRaiseTimeL2 = Units.Seconds.of(0.35);
+	public static final Distance distanceToStartSlowingL2 = Units.Meters.of(999.0);
+	public static final Distance distanceToRaiseElevatorL2 = Units.Meters.of(999.0);
+
+	public static final Time elevatorRaiseTimeL1 = Units.Seconds.of(0.4);
+	public static final Distance distanceToStartSlowingL1 = Units.Meters.of(Util.calculateDistanceToStartDeccel(
+			kMaxSpeed.in(Units.MetersPerSecond),
+			kMaxAcceleration.in(Units.MetersPerSecondPerSecond),
+			kMaxAcceleration.in(Units.MetersPerSecondPerSecond),
+			elevatorRaiseTimeL1.in(Units.Seconds)));
+	public static final Distance distanceToRaiseElevatorL1 = Units.Meters.of(Util.calculatDistanceToRaiseElevator(
+			kMaxAcceleration.in(Units.MetersPerSecondPerSecond), elevatorRaiseTimeL1.in(Units.Seconds)));
+
+	// public static final Time elevatorRaiseTimeL2Algae = Units.Seconds.of(0.5);
+	public static final Distance distanceToStartSlowingL2Algae = Units.Meters.of(999.0);
+	public static final Distance distanceToRaiseElevatorL2Algae = Units.Meters.of(999.0);
+
+	// public static final Time elevatorRaiseTimeL3Algae = Units.Seconds.of(0.5);
+	public static final Distance distanceToStartSlowingL3Algae = Units.Meters.of(999.0);
+	public static final Distance distanceToRaiseElevatorL3Algae = Units.Meters.of(999.0);
+
+	public static final Time elevatorRaiseTimeProcessor = Units.Seconds.of(0.5);
+	public static final Distance distanceToStartSlowingProcessorAlgae = Units.Meters.of(999.0);
+	public static final Distance distanceToRaiseElevatorProcessorAlgae = Units.Meters.of(999.0);
+
+	public static SynchronousPIDF getTippyTranslationControllerForLevel(Level level) {
+		return switch (level) {
+			case L1,
+					L2,
+					L2_ALGAE,
+					L3,
+					L3_ALGAE,
+					PROCESSOR_ALGAE ->
+				mAutoAlignTranslationController; // Not actuallty tippy so just return normal
+			// controller
+			case L4 -> mAutoAlignTippyTranslationController; // Elevator is high so use tippy controller
+			case L4_QUICK -> mAutoAlignTippyTranslationController;
+			case NET -> mAutoAlignVeryTippyTranslationController;
+			default -> null;
+		};
+	}
+
+	public static SynchronousPIDF getTippyHeadingControllerForLevel(Level level) {
+		return switch (level) {
+			case L1,
+					L2,
+					L2_ALGAE,
+					L3,
+					L3_ALGAE,
+					PROCESSOR_ALGAE ->
+				mAutoAlignHeadingController; // Not actuallty tippy so just return normal
+			// controller
+			case L4 -> mAutoAlignTippyHeadingController; // Elevator is high so use tippy controller
+			case L4_QUICK -> mAutoAlignTippyHeadingController; // Elevator is high so use tippy controller
+			case NET -> mAutoAlignVeryTippyHeadingController;
+			default -> null;
+		};
+	}
+
+	public static Distance getDistanceToStartSlowingForLevel(Level level) {
+		return switch (level) {
+			case L1 -> distanceToStartSlowingL1;
+			case L2 -> distanceToStartSlowingL2;
+			case L3 -> distanceToStartSlowingL3;
+			case L4 -> distanceToStartSlowingL4;
+			case L4_QUICK -> distanceToStartSlowingL4;
+			case L2_ALGAE -> distanceToStartSlowingL2Algae;
+			case L3_ALGAE -> distanceToStartSlowingL3Algae;
+			case PROCESSOR_ALGAE -> distanceToStartSlowingProcessorAlgae;
+			case NET -> distanceToStartSlowingNet;
+			default -> null;
+		};
+	}
+
+	public static Distance getDistanceToRaiseElevatorForLevel(Level level) {
+		return switch (level) {
+			case L1 -> distanceToRaiseElevatorL1;
+			case L2 -> distanceToRaiseElevatorL2;
+			case L3 -> distanceToRaiseElevatorL3;
+			case L4 -> distanceToRaiseElevatorL4;
+			case L4_QUICK -> distanceToRaiseElevatorL4;
+			case L2_ALGAE -> distanceToRaiseElevatorL2Algae;
+			case L3_ALGAE -> distanceToRaiseElevatorL3Algae;
+			case PROCESSOR_ALGAE -> distanceToRaiseElevatorProcessorAlgae;
+			case NET -> distanceToRaiseElevatorNet;
+			default -> null;
+		};
+	}
+
+	public static LinearVelocity getVelocityToRaiseForLevel(Level level) {
+		return switch (level) {
+			case L1, L2, L2_ALGAE, PROCESSOR_ALGAE -> kMaxSpeed.times(
+					1.1); // Not actuallty tippy so just return normal controller
+			case L4, L3, L3_ALGAE, L4_QUICK -> kMaxSpeedTippy.times(1.1); // Elevator is high so use tippy controller
+			case NET -> kMaxSpeedVeryTippy.times(1.1);
+			default -> null;
+		};
+	}
 
 	public static final Translation2d[] moduleTranslations = {
 			new Translation2d(TunerConstants.kFrontLeftXPos, TunerConstants.kFrontLeftYPos),
