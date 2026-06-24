@@ -6,6 +6,8 @@ import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 
+import edu.wpi.first.math.geometry.Rotation3d;
+import edu.wpi.first.math.geometry.Transform3d;
 import edu.wpi.first.math.system.plant.DCMotor;
 import edu.wpi.first.units.Units;
 import edu.wpi.first.units.measure.Current;
@@ -19,8 +21,7 @@ import frc.robot.Ports;
 import frc.robot.Robot;
 
 public class ShooterConstants {
-	private static final double kShooterGearing = 18.0 / 17.0;
-	public static final double kWheelDiameterMeters = 0.111;
+	private static final double kShooterGearing = (1);
 
 	public static final Voltage kAlgaeHoldVoltage = Units.Volts.of(1.0);
 	public static final Voltage kAlgaeReefIntakeVoltage = Units.Volts.of(12.0);
@@ -44,19 +45,19 @@ public class ShooterConstants {
 	public static final Current kAlgaeStatorCurrentThreshold = Units.Amps.of(70.0);
 	public static final Current kCoralStatorCurrentThreshold = Units.Amps.of(60.0);
 
-	public static final TalonFXConfiguration getFXConfig() {
+	private static final TalonFXConfiguration getFXConfig() {
 		TalonFXConfiguration config = new TalonFXConfiguration();
 
 		config.Voltage.PeakForwardVoltage = 12.0;
 		config.Voltage.PeakReverseVoltage = -12.0;
 
 		config.CurrentLimits.StatorCurrentLimitEnable = Robot.isReal();
-		config.CurrentLimits.StatorCurrentLimit = 70.0;
+		config.CurrentLimits.StatorCurrentLimit = 80.0;
 
 		config.CurrentLimits.SupplyCurrentLimitEnable = Robot.isReal();
-		config.CurrentLimits.SupplyCurrentLimit = 40.0;
-		config.CurrentLimits.SupplyCurrentLowerLimit = 40.0;
-		config.CurrentLimits.SupplyCurrentLowerTime = 0.0;
+		config.CurrentLimits.SupplyCurrentLimit = 60.0;
+		config.CurrentLimits.SupplyCurrentLowerLimit = 60.0;
+		config.CurrentLimits.SupplyCurrentLowerTime = 1.0;
 
 		config.Feedback.SensorToMechanismRatio = kShooterGearing;
 
@@ -65,7 +66,7 @@ public class ShooterConstants {
 
 		config.Slot1.kP = 0.45;
 		config.Slot1.kS = 0.30;
-		config.Slot1.kV = 0.1244; //0.131
+		config.Slot1.kV = 0.1244;
 
 		return config;
 	}
@@ -113,4 +114,5 @@ public class ShooterConstants {
 		public static final double loopPeriodSecs = 0.02;
 	}
 
+	public static final Transform3d robotToTurret = new Transform3d(0, 0.0, 0.44, Rotation3d.kZero);
 }

@@ -1,5 +1,7 @@
 package frc.robot.controlboard;
 
+import java.util.function.Supplier;
+
 import org.littletonrobotics.frc2026.launcher.LaunchCalculator;
 
 import com.ctre.phoenix6.swerve.SwerveRequest;
@@ -10,6 +12,7 @@ import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
+import frc.robot.commands.AutoallignThenShootCommand;
 import frc.robot.commands.IntakeCommand;
 import frc.robot.commands.ShootCommand;
 import frc.robot.subsystems.drive.Drive;
@@ -19,6 +22,7 @@ import frc.robot.subsystems.intake.Intake;
 import frc.robot.subsystems.intake.Intake.State;
 import frc.robot.subsystems.intakeDeploy.IntakeDeploy;
 import frc.robot.subsystems.shooterIndexer.ShooterIndexer;
+import frc.robot.subsystems.shooter.ShootCalculator;
 
 public class ControlBoard extends SubsystemBase {
 	public static final ControlBoard mInstance = new ControlBoard();
@@ -39,29 +43,41 @@ public class ControlBoard extends SubsystemBase {
 	}
 
 	public void driverControls() {
+		// agarrar pos del robot para el auto allign
+		Supplier<Rotation2d> hubSupplier = () -> ShootCalculator.getInstance().getParameters().turretAngle().plus(Rotation2d.k180deg);
+
+		// intake y exaust
 		driver.leftTrigger(0.1)
 			 .whileTrue(new IntakeCommand(IntakeCommand.Action.INTAKE));
-
 		driver.povDown()
 			.onTrue(new IntakeCommand(IntakeCommand.Action.EXAUST));
 	
+
+
+		// main shooter
 		driver.rightTrigger(0.1)
-			.onTrue(new ShootCommand(null));
+			.whileTrue(new AutoallignThenShootCommand(hubSupplier));
+		// shooting sin auto allign solo por si acaso
+		driver.rightBumper()
+			.whileTrue(new IntakeCommand(IntakeCommand.Action.FUELING));
 
 
+		// activar y desactivar interpolaciones lo hare toggle?
 		driver.a()
 			.onTrue(Hood.mInstance.setStateCommand(Hood.State.SHOOTING));
 		driver.x()
 			.onTrue(Hood.mInstance.setStateCommand(Hood.State.IDLE));
-		// driver.x().onTrue(Commands.runOnce(() -> {
-		// 	IntakeDeploy.mInstance.setState(IntakeDeploy.State.PULSING);
-		// }, IntakeDeploy.mInstance));
 
+
+
+		// retraer intake deploy por si acaso
 		operator.a()
 			.onTrue(IntakeDeploy.mInstance.retractCommand());
-		driver.rightBumper()
+
+		// offsets hood por si acaso
+		operator.rightBumper()
 			.onTrue(new InstantCommand(()->LaunchCalculator.getInstance().incrementHoodAngleOffset(0.5)));
-		driver.leftBumper()
+		operator.leftBumper()
 			.onTrue(new InstantCommand(()->LaunchCalculator.getInstance().incrementHoodAngleOffset(-0.5)));
 
 	}

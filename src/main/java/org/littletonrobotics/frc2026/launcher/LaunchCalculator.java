@@ -66,7 +66,8 @@ public class LaunchCalculator {
             Distance distance,
             Distance distanceNoLookahead,
             Time timeOfFlight,
-            boolean passing) {}
+            boolean passing,
+            Translation2d target) {}
 
     public record LaunchPreset(
             LoggedTunableNumber hoodAngleDeg,
@@ -94,11 +95,13 @@ public class LaunchCalculator {
 
     private static final Translation2d kGoalPosition =
             new Translation2d(4.623220920562744, 4.031761169433594);
+    private static final Translation2d kLeftPassPosition =
+            new Translation2d(1, 1); 
+    private static final Translation2d kRightPassPosition =
+            new Translation2d(1, 7); 
 
     private static final double hubPassLine =
             FieldConstants.LinesHorizontal.rightBumpStart - Inches.of(10.875).in(Meters);
-    private static final double xPassTarget = Units.inchesToMeters(25);
-    private static final double yPassTarget = Units.inchesToMeters(50);
 
     private static final Bounds towerBound =
             new Bounds(0, Units.inchesToMeters(46),
@@ -249,10 +252,8 @@ public class LaunchCalculator {
     private LaunchingParameters latestParameters = null;
 
     public LaunchingParameters getParameters() {
-        boolean passing =
-                AllianceFlipUtil.applyX(RobotState.getInstance().getEstimatedPose().getX())
-                        > FieldConstants.LinesVertical.hubCenter;
-        if (latestParameters != null) return latestParameters;
+        
+        // if (latestParameters != null) return latestParameters;
 
         // mas acurracy en la pos del robot
         Pose2d estimatedPose = RobotState.getInstance().getEstimatedPose();
@@ -261,9 +262,16 @@ public class LaunchCalculator {
                 robotRelativeVelocity.vxMetersPerSecond * phaseDelay,
                 robotRelativeVelocity.vyMetersPerSecond * phaseDelay,
                 robotRelativeVelocity.omegaRadiansPerSecond * phaseDelay));
+        boolean passing =
+        estimatedPose.getX()
+                 > FieldConstants.LinesVertical.hubCenter;
 
+        
+        // cambia el goal si esta pasando bolas o shooteando
         Translation2d target = AllianceFlipUtil.apply(
                 passing ? getPassingTarget() : kGoalPosition);
+        String stringTarget = passing?"Passed":"Hub";
+        SmartDashboard.putString("LaunchCalculator/targetString", stringTarget);
         Pose2d launcherPosition = estimatedPose.transformBy(robotToLauncher.toTransform2d());
         double launcherToTargetDistance = target.getDistance(launcherPosition.getTranslation());
 
@@ -298,9 +306,7 @@ public class LaunchCalculator {
                 ? passingHoodAngleMap.get(lookaheadLauncherToTargetDistance).getRadians()
                 : hoodAngleMap.get(lookaheadLauncherToTargetDistance).getRadians();
 
-        // First-run guard: filters need a previous value to compute a delta.
-        // On the first call both lastX values are uninitialized, so we seed
-        // them with the current value, producing a velocity output of zero.
+        // que no se muera al inicio le da un heasding para que no muera
         if (lastDriveAngle == null) lastDriveAngle = driveAngle;
         if (Double.isNaN(lastHoodAngle)) lastHoodAngle = hoodAngle;
 
@@ -333,7 +339,8 @@ public class LaunchCalculator {
                 Meters.of(lookaheadLauncherToTargetDistance),
                 Meters.of(launcherToTargetDistance),
                 Seconds.of(timeOfFlight),
-                passing);
+                passing,
+                target);
 
         Logger.recordOutput("LaunchCalculator/TargetPose",
                 new Pose2d(target, Rotation2d.kZero));
@@ -415,20 +422,21 @@ public class LaunchCalculator {
         double flippedY = AllianceFlipUtil.apply(
                 RobotState.getInstance().getEstimatedPose()).getY();
         boolean mirror = flippedY > FieldConstants.LinesHorizontal.center;
+        return AllianceFlipUtil.apply(mirror ? kRightPassPosition : kLeftPassPosition);
 
-        if (FieldConstants.fieldWidth - hubPassLine > flippedY && flippedY > hubPassLine) {
-            double interpolateZoneAmount =
-                    ((mirror ? FieldConstants.fieldWidth - flippedY : flippedY) - hubPassLine)
-                            / (FieldConstants.LinesHorizontal.center - hubPassLine);
-            double unflippedPoseY = mirror
-                    ? FieldConstants.fieldWidth - MathUtil.interpolate(
-                    yPassTarget, passingMinDistance, interpolateZoneAmount)
-                    : MathUtil.interpolate(yPassTarget, passingMinDistance, interpolateZoneAmount);
-            return AllianceFlipUtil.apply(new Translation2d(xPassTarget, unflippedPoseY));
-        }
+        // if (FieldConstants.fieldWidth - hubPassLine > flippedY && flippedY > hubPassLine) {
+        //     double interpolateZoneAmount =
+        //             ((mirror ? FieldConstants.fieldWidth - flippedY : flippedY) - hubPassLine)
+        //                     / (FieldConstants.LinesHorizontal.center - hubPassLine);
+        //     double unflippedPoseY = mirror
+        //             ? FieldConstants.fieldWidth - MathUtil.interpolate(
+        //             yPassTarget, passingMinDistance, interpolateZoneAmount)
+        //             : MathUtil.interpolate(yPassTarget, passingMinDistance, interpolateZoneAmount);
+        //     return AllianceFlipUtil.apply(new Translation2d(xPassTarget, unflippedPoseY));
+        // }
 
-        return AllianceFlipUtil.apply(new Translation2d(
-                xPassTarget,
-                mirror ? FieldConstants.fieldWidth - yPassTarget : yPassTarget));
+        // return AllianceFlipUtil.apply(new Translation2d(
+        //         xPassTarget,
+        //         mirror ? FieldConstants.fieldWidth - yPassTarget : yPassTarget));
     }
 }

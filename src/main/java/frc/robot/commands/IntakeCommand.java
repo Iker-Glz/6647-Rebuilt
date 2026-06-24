@@ -86,6 +86,7 @@ public class IntakeCommand extends Command {
 		Intake.mInstance.setState(Intake.State.IDLE);
 		IndexerTubes.mInstance.setState(IndexerTubes.State.IDLE);
         ShooterIndexer.mInstance.applySetpoint(ShooterIndexer.IDLE);
+        IntakeDeploy.mInstance.deployCommand();
 	}
 
 }

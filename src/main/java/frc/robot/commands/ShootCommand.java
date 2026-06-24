@@ -33,11 +33,12 @@ import lombok.experimental.ExtensionMethod;
 
 @ExtensionMethod({ GeomUtil.class })
 public class ShootCommand extends Command {
-    private final Supplier<Rotation2d> rotationSupplier;
+    protected final Supplier<Rotation2d> rotationSupplier;
 
 	public ShootCommand(Supplier<Rotation2d> rotationSupplier) {
 		this.rotationSupplier = rotationSupplier;
-	}
+	    addRequirements(Intake.mInstance, IndexerTubes.mInstance, ShooterIndexer.mInstance, IntakeDeploy.mInstance);
+    }
 
 	public boolean shootReady() {
 		boolean swerveReady = DriveConstants.inTolerance();
@@ -51,18 +52,29 @@ public class ShootCommand extends Command {
 
 	@Override
 	public void execute() {
+        DriveConstants.setSupplierDirection(rotationSupplier);
         if (shootReady()) {
-            new IntakeCommand(IntakeCommand.Action.FUELING);
+            Intake.mInstance.setState(Intake.State.FUELING);
+            IndexerTubes.mInstance.setState(IndexerTubes.State.FUELING);
+            ShooterIndexer.mInstance.applySetpoint(ShooterIndexer.SHOOTING);
+            IntakeDeploy.mInstance.pulseCommand();
+            SmartDashboard.putBoolean("4xShooter/Shooting", true);
 
         } else {
-            new IntakeCommand(IntakeCommand.Action.IDLE);
-
+            Intake.mInstance.setState(Intake.State.IDLE);
+		    IndexerTubes.mInstance.setState(IndexerTubes.State.IDLE);
+            ShooterIndexer.mInstance.applySetpoint(ShooterIndexer.IDLE);
+            SmartDashboard.putBoolean("4xShooter/Shooting", false);
         }
     }
 
 	@Override
 	public void end(boolean interrupted) {
-		new IntakeCommand(IntakeCommand.Action.IDLE);
+		Intake.mInstance.setState(Intake.State.IDLE);
+		IndexerTubes.mInstance.setState(IndexerTubes.State.IDLE);
+        ShooterIndexer.mInstance.applySetpoint(ShooterIndexer.IDLE);
+        IntakeDeploy.mInstance.deployCommand();
+        SmartDashboard.putBoolean("4xShooter/Shooting", false);
 	}
 
 }

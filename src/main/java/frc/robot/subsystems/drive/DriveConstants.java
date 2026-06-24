@@ -41,7 +41,7 @@ public class DriveConstants {
 	public static final LinearVelocity kMaxSpeed = Robot.isReal() ? TunerConstants.kSpeedAt12Volts.times(1)
 			: TunerConstants.kSpeedAt12Volts;
 	public static final LinearVelocity kMaxSpeedFAST = kMaxSpeed.times(2.0);
-	public static final LinearVelocity kMaxSpeedSLOW = Robot.isReal() ? kMaxSpeed.times(0.15) : kMaxSpeed.times(0.25);
+	public static final LinearVelocity kMaxSpeedSLOW = Robot.isReal() ? kMaxSpeed.times(0.25) : kMaxSpeed.times(0.25);
 
 	public static final LinearAcceleration kMaxAcceleration = Units.MetersPerSecondPerSecond.of(12.0);
 	public static final AngularVelocity kMaxAngularRate = Units.RadiansPerSecond.of(2.75 * Math.PI);
