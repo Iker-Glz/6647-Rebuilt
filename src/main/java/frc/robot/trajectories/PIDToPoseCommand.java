@@ -166,6 +166,7 @@ public class PIDToPoseCommand extends Command {
 
 	@Override
 	public void initialize() {
+        SmartDashboard.putBoolean("AutoPassCommand", true);
         System.out.println("PIDToPoseCommand Init target: " + finalPose);
         atTarget = new DelayedBoolean(Timer.getFPGATimestamp(), delayTimeSeconds);
 	}
@@ -187,6 +188,7 @@ public class PIDToPoseCommand extends Command {
 	@Override
 	public void end(boolean interrupted) {
         System.out.println("PIDToPoseCommand end interrupted: " + interrupted);
+        SmartDashboard.putBoolean("AutoPassCommand", false);
 		Drive.mInstance.setSwerveRequest(new SwerveRequest.ApplyRobotSpeeds());
 	}
 

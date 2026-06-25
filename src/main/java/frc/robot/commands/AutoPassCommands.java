@@ -6,6 +6,8 @@ import org.littletonrobotics.frc2026.FieldConstants;
 import org.littletonrobotics.frc2026.util.geometry.AllianceFlipUtil;
 
 import edu.wpi.first.units.Units;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+
 import static edu.wpi.first.units.Units.Centimeters;
 import static edu.wpi.first.units.Units.Degrees;
 import static edu.wpi.first.units.Units.Meters;
@@ -22,6 +24,7 @@ import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.networktables.StructArrayPublisher;
 import edu.wpi.first.wpilibj2.command.Command;  
 import edu.wpi.first.wpilibj2.command.DeferredCommand;
+import frc.robot.Robot;
 import frc.robot.autos.Utils.AutoHelpers;
 import frc.robot.subsystems.drive.Drive;
 
@@ -31,7 +34,9 @@ public class AutoPassCommands {
 			FieldConstants.RightTrench,
 			FieldConstants.LeftTrench,
 			AllianceFlipUtil.forceApply(FieldConstants.LeftTrench),
-			AllianceFlipUtil.forceApply(FieldConstants.RightTrench)
+			AllianceFlipUtil.forceApply(FieldConstants.RightTrench),
+            new Translation2d(FieldConstants.RightTrench.getX(), FieldConstants.RightTrench.getY()),
+			new Translation2d(FieldConstants.LeftTrench.getX(), FieldConstants.LeftTrench.getY())
 	};
 
 	private static Translation2d[] BUMP_CENTERS = {
@@ -108,31 +113,29 @@ public class AutoPassCommands {
     return new DeferredCommand(
         () -> {
             Pose2d pose = Drive.mInstance.getPose();
-            System.out.println("=== autoPassBump DEFERRED RUNNING ===");
-            System.out.println("Robot pose: " + pose);
 
             Translation2d[] centersToUse = forceAllianceFlip
                 ? new Translation2d[] {
                     AllianceFlipUtil.apply(BUMP_CENTERS[0]),
                     AllianceFlipUtil.apply(BUMP_CENTERS[1])
                   }
-                : new Translation2d[] {
+                : Robot.isReal()?new Translation2d[] {
                     BUMP_CENTERS[0],
                     BUMP_CENTERS[1]
+                  }:new Translation2d[] {
+                    TRENCH_CENTERS[4],
+                    TRENCH_CENTERS[5]
                   };
 
             Translation2d closestCenter = centersToUse[0];
             double minDistance = pose.getTranslation().getDistance(closestCenter);
             for (int i = 1; i < centersToUse.length; i++) {
                 double distance = pose.getTranslation().getDistance(centersToUse[i]);
-                System.out.println("Center " + i + ": " + centersToUse[i] + " dist: " + distance);
                 if (distance < minDistance) {
                     minDistance = distance;
                     closestCenter = centersToUse[i];
                 }
             }
-
-            System.out.println("Closest center: " + closestCenter);
 
             double targetY = closestCenter.getY();
             double x_c = closestCenter.getX();
@@ -152,7 +155,7 @@ public class AutoPassCommands {
             double targetX = reversed ? gateEndX : gateStartX;
             double velocityX = reversed ? -5.0 : 5.0;
 
-            Rotation2d targetRotation = AutoHelpers.snapRotation(pose.getRotation(), AutoHelpers.SNAP_ANGLES_45);
+            Rotation2d targetRotation = Robot.isReal()?AutoHelpers.snapRotation(pose.getRotation(), AutoHelpers.SNAP_ANGLES_45):AutoHelpers.snapRotation(pose.getRotation(), AutoHelpers.SNAP_ANGLES_TRENCH);
             System.out.println("targetRotation: " + targetRotation);
             System.out.println("targetX: " + targetX + " targetY: " + targetY);
 
@@ -160,12 +163,10 @@ public class AutoPassCommands {
                 .withTimeout(1.0);
 
             if (pose.getX() > gateStartX && pose.getX() < gateEndX) {
-                System.out.println(">>> Returning traversal only (already inside gate)");
                 return traversal;
             }
 
             Pose2d approachPose = new Pose2d(targetX, targetY, targetRotation);
-            System.out.println(">>> Returning PIDToPose -> traversal. approachPose: " + approachPose);
             return new PIDToPoseCommand(approachPose, Units.Centimeters.of(25.0), Units.Degrees.of(15))
                 .andThen(traversal);
         },
