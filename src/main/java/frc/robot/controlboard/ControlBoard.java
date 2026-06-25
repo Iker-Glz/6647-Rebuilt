@@ -7,11 +7,13 @@ import org.littletonrobotics.frc2026.launcher.LaunchCalculator;
 import com.ctre.phoenix6.swerve.SwerveRequest;
 
 import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
+import frc.robot.commands.AutoPassCommands;
 import frc.robot.commands.AutoallignThenShootCommand;
 import frc.robot.commands.IntakeCommand;
 import frc.robot.commands.ShootCommand;
@@ -43,6 +45,8 @@ public class ControlBoard extends SubsystemBase {
 	}
 
 	public void driverControls() {
+		// autopass bump
+		Command passCommand = AutoPassCommands.autoPassBump(false);
 		// agarrar pos del robot para el auto allign
 		Supplier<Rotation2d> hubSupplier = () -> ShootCalculator.getInstance().getParameters().turretAngle().plus(Rotation2d.k180deg);
 
@@ -52,8 +56,6 @@ public class ControlBoard extends SubsystemBase {
 		driver.povDown()
 			.whileTrue(new IntakeCommand(IntakeCommand.Action.EXAUST));
 	
-
-
 		// main shooter
 		driver.rightTrigger(0.1)
 			.whileTrue(new AutoallignThenShootCommand(hubSupplier));
@@ -61,11 +63,14 @@ public class ControlBoard extends SubsystemBase {
 		driver.rightBumper()
 			.whileTrue(new IntakeCommand(IntakeCommand.Action.FUELING));
 
+		driver.a()
+		.whileTrue(passCommand);
+
 
 		// activar y desactivar interpolaciones lo hare toggle?
-		driver.a()
-			.onTrue(Hood.mInstance.setStateCommand(Hood.State.SHOOTING));
 		driver.x()
+			.onTrue(Hood.mInstance.setStateCommand(Hood.State.SHOOTING));
+		driver.y()
 			.onTrue(Hood.mInstance.setStateCommand(Hood.State.IDLE));
 
 

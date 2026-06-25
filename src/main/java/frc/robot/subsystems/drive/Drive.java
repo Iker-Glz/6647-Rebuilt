@@ -279,6 +279,7 @@ public class Drive extends SubsystemBase {
 
 	public void setSwerveRequest(SwerveRequest request) {
 		driveRequest = request;
+    	drivetrain.setControl(request);
 	}
 
 	public Command followSwerveRequestCommand(

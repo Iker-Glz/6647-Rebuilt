@@ -36,25 +36,13 @@ public class AutoHelpers {
 		return new WaitCommand(0);//Commands.runOnce(() -> Drive.mInstance.resetPose(AllianceFlipUtil.apply(pose)));
 	}
 
-	private static final Rotation2d[] SNAP_ANGLES_TRENCH = {
+	public static final Rotation2d[] SNAP_ANGLES_TRENCH = {
 			Rotation2d.fromDegrees(0),
 			Rotation2d.fromDegrees(180)
 	};
 
-	public static Rotation2d snapRotationTrench(Rotation2d rotation) {
-		Rotation2d bestAngle = SNAP_ANGLES_TRENCH[0];
-		double bestDiff = Math.abs(rotation.minus(SNAP_ANGLES_TRENCH[0]).getDegrees());
-		for (int i = 1; i < SNAP_ANGLES_TRENCH.length; i++) {
-			double diff = Math.abs(rotation.minus(SNAP_ANGLES_TRENCH[i]).getDegrees());
-			if (diff < bestDiff) {
-				bestDiff = diff;
-				bestAngle = SNAP_ANGLES_TRENCH[i];
-			}
-		}
-		return bestAngle;
-	}
 
-	private static final Rotation2d[] SNAP_ANGLES_45 = {
+	public static final Rotation2d[] SNAP_ANGLES_45 = {
 			//Rotation2d.fromDegrees(0),
 			Rotation2d.fromDegrees(45),
 			//Rotation2d.fromDegrees(90),
@@ -65,17 +53,26 @@ public class AutoHelpers {
 			Rotation2d.fromDegrees(-45)
 	};
 
-	public static Rotation2d snapRotation45(Rotation2d rotation) {
-		Rotation2d bestAngle = SNAP_ANGLES_45[0];
-		double bestDiff = Math.abs(rotation.minus(SNAP_ANGLES_45[0]).getDegrees());
-		for (int i = 1; i < SNAP_ANGLES_45.length; i++) {
-			double diff = Math.abs(rotation.minus(SNAP_ANGLES_45[i]).getDegrees());
+	public static Rotation2d snapRotation(Rotation2d rotation, Rotation2d[] snapAngles) {
+		Rotation2d bestAngle = snapAngles[0];
+		double bestDiff = Math.abs(rotation.minus(snapAngles[0]).getDegrees());
+		for (int i = 1; i < snapAngles.length; i++) {
+			double diff = Math.abs(rotation.minus(snapAngles[i]).getDegrees());
 			if (diff < bestDiff) {
 				bestDiff = diff;
-				bestAngle = SNAP_ANGLES_45[i];
+				bestAngle = snapAngles[i];
 			}
 		}
 		return bestAngle;
+	}
+
+	// Refactor existing methods to delegate to the generic one
+	public static Rotation2d snapRotationTrench(Rotation2d rotation) {
+		return snapRotation(rotation, SNAP_ANGLES_TRENCH);
+	}
+
+	public static Rotation2d snapRotation45(Rotation2d rotation) {
+		return snapRotation(rotation, SNAP_ANGLES_45);
 	}
 
 	public static boolean shooting = false;
