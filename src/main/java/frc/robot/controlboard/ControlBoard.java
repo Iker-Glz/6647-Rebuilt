@@ -47,7 +47,8 @@ public class ControlBoard extends SubsystemBase {
 
 	public void driverControls() {
 		// autopass bump
-		Command passCommand = AutoPassCommands.autoPassBump(false);
+		Command passBumpCommand = AutoPassCommands.autoPass(false, true);
+		Command passTrenchCommand = AutoPassCommands.autoPass(false, false);
 		// agarrar pos del robot para el auto allign
 		Supplier<Rotation2d> hubSupplier = () -> ShootCalculator.getInstance().getParameters().turretAngle().plus(Rotation2d.k180deg);
 
@@ -65,9 +66,11 @@ public class ControlBoard extends SubsystemBase {
 			.whileTrue(new IntakeCommand(IntakeCommand.Action.FUELING));
 
 
-		// autopass command
+		// autopass commands
 		driver.a()
-		.whileTrue(passCommand);
+		.whileTrue(passBumpCommand);
+		driver.b()
+		.whileTrue(passTrenchCommand);
 
 
 		// activar y desactivar interpolaciones lo hare toggle?

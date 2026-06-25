@@ -38,6 +38,8 @@ public class AutoHelpers {
 
 	public static final Rotation2d[] SNAP_ANGLES_TRENCH = {
 			Rotation2d.fromDegrees(0),
+			Rotation2d.fromDegrees(90),
+			Rotation2d.fromDegrees(-90),
 			Rotation2d.fromDegrees(180)
 	};
 

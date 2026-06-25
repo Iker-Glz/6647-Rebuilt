@@ -51,75 +51,21 @@ public class AutoPassCommands {
 		BUMP_CENTERS[3] = AllianceFlipUtil.forceApply(BUMP_CENTERS[1]);
 	}
 
-    public Command autoPassTrench() {
-		return new DeferredCommand(
-				() -> {
-					Pose2d pose = Drive.mInstance.getPose();
-
-					// Find the closest trench center
-					Translation2d closestCenter = TRENCH_CENTERS[0];
-					double minDistance = pose.getTranslation().getDistance(closestCenter);
-					for (int i = 1; i < TRENCH_CENTERS.length; i++) {
-						double distance = pose.getTranslation().getDistance(TRENCH_CENTERS[i]);
-						if (distance < minDistance) {
-							minDistance = distance;
-							closestCenter = TRENCH_CENTERS[i];
-						}
-					}
-
-					double targetY = closestCenter.getY();
-					double x_c = closestCenter.getX();
-
-					// Trench length is 2.4m, so ends are at x_c +/- 1.2m
-					double gateStartX = x_c - 1.2;
-					double gateEndX = x_c + 1.2;
-
-					// 3. Determine Direction (Are we closer to the "Exit" side?)
-					double distToStart = Math.abs(pose.getX() - gateStartX);
-					double distToEnd = Math.abs(pose.getX() - gateEndX);
-
-					boolean reversed = distToEnd < distToStart;
-
-					// 4. Configure Target Pose and Velocity
-					double targetX;
-					double velocityX;
-
-					if (reversed) {
-						// Closer to end: Start at End, Drive Negative (Backwards)
-						targetX = gateEndX;
-						velocityX = -5.0;
-					} else {
-						// Closer to start: Start at Start, Drive Positive (Forwards)
-						targetX = gateStartX;
-						velocityX = 5.0;
-					}
-
-					Rotation2d targetRotation = AutoHelpers.snapRotation(pose.getRotation(), AutoHelpers.SNAP_ANGLES_TRENCH);
-					Command traversal = new FollowYLineSwerveRequestCommand(targetY, velocityX, targetRotation)
-							.withTimeout(1.0);
-
-					if (pose.getX() > gateStartX && pose.getX() < gateEndX) {
-						return traversal;
-					}
-
-					Pose2d approachPose = new Pose2d(targetX, targetY, targetRotation);
-
-					return new PIDToPoseCommand(approachPose, Centimeters.of(25.0), Degrees.of(15)).andThen(traversal);
-				},
-				Set.of(Drive.mInstance));
-	}
-
-	public static Command autoPassBump(boolean forceAllianceFlip) {
+	public static Command autoPass(boolean forceAllianceFlip, boolean bump) {
     return new DeferredCommand(
         () -> {
             Pose2d pose = Drive.mInstance.getPose();
 
+            // boolean targetBumpTrench = bump;//para ver que si sirva en simulador
+            boolean targetBumpTrench = Robot.isReal()||bump;
+
+            // que bumpers usar
             Translation2d[] centersToUse = forceAllianceFlip
                 ? new Translation2d[] {
                     AllianceFlipUtil.apply(BUMP_CENTERS[0]),
                     AllianceFlipUtil.apply(BUMP_CENTERS[1])
                   }
-                : Robot.isReal()?new Translation2d[] {
+                : targetBumpTrench?new Translation2d[] {//si esta en el simulador usar trench y si real bump
                     BUMP_CENTERS[0],
                     BUMP_CENTERS[1]
                   }:new Translation2d[] {
@@ -154,8 +100,12 @@ public class AutoPassCommands {
 
             double targetX = reversed ? gateEndX : gateStartX;
             double velocityX = reversed ? -5.0 : 5.0;
+            
+            // el robot no cabe en trench a 45grados asi que lo pongo en 0 90 -90 y 180 
+            Rotation2d targetRotation = targetBumpTrench?
+                AutoHelpers.snapRotation45(pose.getRotation()):
+                    AutoHelpers.snapRotationTrench(pose.getRotation());
 
-            Rotation2d targetRotation = Robot.isReal()?AutoHelpers.snapRotation(pose.getRotation(), AutoHelpers.SNAP_ANGLES_45):AutoHelpers.snapRotation(pose.getRotation(), AutoHelpers.SNAP_ANGLES_TRENCH);
             System.out.println("targetRotation: " + targetRotation);
             System.out.println("targetX: " + targetX + " targetY: " + targetY);
 
