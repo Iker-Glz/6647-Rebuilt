@@ -34,7 +34,7 @@ public class IntakeCommand extends Command {
     public enum Action {
         IDLE,
         INTAKE,
-        EXAUST,
+        EXAUST, 
         FUELING,
         SAVE
     }
@@ -66,6 +66,7 @@ public class IntakeCommand extends Command {
                 Intake.mInstance.setState(Intake.State.INTAKING);
                 IndexerTubes.mInstance.setState(IndexerTubes.State.FUELING);
                 IntakeDeploy.mInstance.deployCommand();
+				SmartDashboard.putBoolean("SmartDashboard/Intake/Intaking", true);
                 break;
             case EXAUST:
                 Intake.mInstance.setState(Intake.State.OUTTAKING);
@@ -87,6 +88,7 @@ public class IntakeCommand extends Command {
 		IndexerTubes.mInstance.setState(IndexerTubes.State.IDLE);
         ShooterIndexer.mInstance.applySetpoint(ShooterIndexer.IDLE);
         IntakeDeploy.mInstance.deployCommand();
+        SmartDashboard.putBoolean("SmartDashboard/Intake/Intaking", false);
 	}
 
 }

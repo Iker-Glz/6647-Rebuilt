@@ -48,6 +48,7 @@ public class IndexerTubes extends MotorSubsystem<MotorIOTalonFX> {
 				applySetpoint(Setpoint.withVoltageSetpoint(IndexerTubesConstants.kOuttakeVoltage));
 				break;
 		}
+		SmartDashboard.putString("IndexerTubes/StringState", state.toString());
 		super.periodic();
 	}
 }

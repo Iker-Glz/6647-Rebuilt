@@ -50,7 +50,7 @@ public class ControlBoard extends SubsystemBase {
 		driver.leftTrigger(0.1)
 			 .whileTrue(new IntakeCommand(IntakeCommand.Action.INTAKE));
 		driver.povDown()
-			.onTrue(new IntakeCommand(IntakeCommand.Action.EXAUST));
+			.whileTrue(new IntakeCommand(IntakeCommand.Action.EXAUST));
 	
 
 

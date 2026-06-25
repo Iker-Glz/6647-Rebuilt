@@ -11,6 +11,7 @@ import org.littletonrobotics.frc2026.launcher.LaunchCalculator.LaunchParameters;
 import org.littletonrobotics.frc2026.util.geometry.AllianceFlipUtil;
 
 import edu.wpi.first.units.measure.Angle;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import frc.lib.bases.ServoMotorSubsystem;
 import frc.lib.io.MotorIO.Setpoint;
@@ -70,6 +71,7 @@ public class Hood extends ServoMotorSubsystem<MotorIOTalonFX> {
                 applySetpoint(Setpoint.withMotionMagicSetpoint(Degrees.of(20)));
             break;
         }
+        SmartDashboard.putString("Hood/StringState", state.toString());
         Logger.recordOutput("Hood/Setpoint (deg)", getSetpointDoubleInUnits());
 		Logger.recordOutput("Hood/Pos (deg)", getPosition().in(Degrees));
      }

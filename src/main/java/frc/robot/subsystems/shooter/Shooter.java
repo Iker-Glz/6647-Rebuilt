@@ -29,8 +29,10 @@ public class Shooter extends FlywheelMotorSubsystem<MotorIOTalonFX> {
         LaunchParameters launchParams = LaunchCalculator.getInstance().calculate();
         //Regresiones hacer lunes mas tarde veo si meto flywheel y shotocalculator
         if(Hood.mInstance.getState()==Hood.State.IDLE){
+            SmartDashboard.putString("4xShooter/StringState", "IDLE");
             applySetpoint(IDLE);
         }else{
+            SmartDashboard.putString("4xShooter/StringState", "INTERPOLATION");
             applySetpoint(Setpoint.withVelocitySetpoint(RadiansPerSecond.of(launchParams.flywheelSpeedRadS())));
         }
         SmartDashboard.putNumber("4xShooter/Velocity Rotations Per Second", getVelocity().in(RadiansPerSecond));

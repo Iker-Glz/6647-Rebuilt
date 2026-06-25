@@ -56,12 +56,15 @@ public class IntakeDeploy extends ServoMotorSubsystem<MotorIOTalonFX>{
 		super.outputTelemetry();
 	}
     public Command deployCommand(){
+		SmartDashboard.putString("IntakeDeploy/StringState", "DEPLOY");
 		return setpointCommandWithWait(DEPLOY).andThen(setpointCommand(IDLE));
 	}
     public Command retractCommand(){
+		SmartDashboard.putString("IntakeDeploy/StringState", "RETRACTED");
 		return setpointCommandWithWait(RETRACTED).andThen(setpointCommand(IDLE));
 	}
 	public Command pulseCommand() {
+		SmartDashboard.putString("IntakeDeploy/StringState", "PULSING");
 		return new Command() {
 			private Timer timer = new Timer();
 			private boolean deployPhase = true;
