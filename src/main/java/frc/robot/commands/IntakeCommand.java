@@ -78,6 +78,7 @@ public class IntakeCommand extends Command {
                 IndexerTubes.mInstance.setState(IndexerTubes.State.FUELING);
                 ShooterIndexer.mInstance.applySetpoint(ShooterIndexer.SHOOTING);
                 IntakeDeploy.mInstance.pulseCommand();
+                SmartDashboard.putBoolean("4xShooter/Shooting", true);
                 break;
         }
     }

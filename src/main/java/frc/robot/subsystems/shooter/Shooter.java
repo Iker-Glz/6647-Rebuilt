@@ -33,7 +33,8 @@ public class Shooter extends FlywheelMotorSubsystem<MotorIOTalonFX> {
             applySetpoint(IDLE);
         }else{
             SmartDashboard.putString("4xShooter/StringState", "INTERPOLATION");
-            applySetpoint(Setpoint.withVelocitySetpoint(RadiansPerSecond.of(launchParams.flywheelSpeedRadS())));
+            applySetpoint(Setpoint.withVelocitySetpoint(RadiansPerSecond.of(200)));
+            // applySetpoint(Setpoint.withVelocitySetpoint(RadiansPerSecond.of(launchParams.flywheelSpeedRadS())));
         }
         SmartDashboard.putNumber("4xShooter/Velocity Rotations Per Second", getVelocity().in(RadiansPerSecond));
 		SmartDashboard.putNumber("4xShooter/Setpoint Rotations Per Second", RotationsPerSecond.fromBaseUnits(getSetpoint().baseUnits));
