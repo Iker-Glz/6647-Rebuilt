@@ -34,9 +34,7 @@ public class AutoPassCommands {
 			FieldConstants.RightTrench,
 			FieldConstants.LeftTrench,
 			AllianceFlipUtil.forceApply(FieldConstants.LeftTrench),
-			AllianceFlipUtil.forceApply(FieldConstants.RightTrench),
-            new Translation2d(FieldConstants.RightTrench.getX(), FieldConstants.RightTrench.getY()),
-			new Translation2d(FieldConstants.LeftTrench.getX(), FieldConstants.LeftTrench.getY())
+			AllianceFlipUtil.forceApply(FieldConstants.RightTrench)
 	};
 
 	private static Translation2d[] BUMP_CENTERS = {
@@ -57,21 +55,28 @@ public class AutoPassCommands {
             Pose2d pose = Drive.mInstance.getPose();
 
             // boolean targetBumpTrench = bump;//para ver que si sirva en simulador
-            boolean targetBumpTrench = Robot.isReal()||bump;
+            boolean targetBump = Robot.isReal()||bump;
 
             // que bumpers usar
-            Translation2d[] centersToUse = forceAllianceFlip
-                ? new Translation2d[] {
-                    AllianceFlipUtil.apply(BUMP_CENTERS[0]),
-                    AllianceFlipUtil.apply(BUMP_CENTERS[1])
-                  }
-                : targetBumpTrench?new Translation2d[] {//si esta en el simulador usar trench y si real bump
-                    BUMP_CENTERS[0],
-                    BUMP_CENTERS[1]
-                  }:new Translation2d[] {
-                    TRENCH_CENTERS[4],
-                    TRENCH_CENTERS[5]
-                  };
+            Translation2d[] centersToUse = targetBump?// true usar bump else trench
+                forceAllianceFlip?//el force allianceflip usar o no usar
+                    new Translation2d[]{
+                        TRENCH_CENTERS[2],
+                        TRENCH_CENTERS[3]
+                    }:
+                    new Translation2d[]{
+                        TRENCH_CENTERS[0],
+                        TRENCH_CENTERS[1]
+                    }:
+                forceAllianceFlip?//lo mismo de force alliance flip
+                    new Translation2d[]{
+                        BUMP_CENTERS[2],
+                        BUMP_CENTERS[3]
+                    }:
+                    new Translation2d[]{
+                        BUMP_CENTERS[0],
+                        BUMP_CENTERS[1]
+                    };
 
             Translation2d closestCenter = centersToUse[0];
             double minDistance = pose.getTranslation().getDistance(closestCenter);
@@ -102,7 +107,7 @@ public class AutoPassCommands {
             double velocityX = reversed ? -5.0 : 5.0;
             
             // el robot no cabe en trench a 45grados asi que lo pongo en 0 90 -90 y 180 
-            Rotation2d targetRotation = targetBumpTrench?
+            Rotation2d targetRotation = targetBump?
                 AutoHelpers.snapRotation45(pose.getRotation()):
                     AutoHelpers.snapRotationTrench(pose.getRotation());
 
