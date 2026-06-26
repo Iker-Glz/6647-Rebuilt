@@ -15,6 +15,7 @@ import static edu.wpi.first.units.Units.MetersPerSecond;
 import static edu.wpi.first.units.Units.Radians;
 
 import frc.robot.trajectories.FollowYLineSwerveRequestCommand;
+import frc.robot.trajectories.FollowXLineSwerveRequestCommand;
 import frc.robot.trajectories.PIDToPoseCommand;
 
 import edu.wpi.first.math.geometry.Pose2d;
@@ -28,7 +29,7 @@ import frc.robot.Robot;
 import frc.robot.autos.Utils.AutoHelpers;
 import frc.robot.subsystems.drive.Drive;
 
-public class AutoPassCommands {
+public class AutoPassCommand {
 
     private static final Translation2d[] TRENCH_CENTERS = {
 			FieldConstants.RightTrench,
@@ -108,9 +109,6 @@ public class AutoPassCommands {
                 AutoHelpers.snapRotation45(pose.getRotation()):
                     AutoHelpers.snapRotationTrench(pose.getRotation());
 
-            System.out.println("targetRotation: " + targetRotation);
-            System.out.println("targetX: " + targetX + " targetY: " + targetY);
-
             Command traversal = new FollowYLineSwerveRequestCommand(targetY, velocityX, targetRotation)
                 .withTimeout(1.0);
 
@@ -120,7 +118,8 @@ public class AutoPassCommands {
 
             Pose2d approachPose = new Pose2d(targetX, targetY, targetRotation);
             // Si preguntan porque le paso esos valores de 25cm y 25degrees es el margin error
-            return new PIDToPoseCommand(approachPose, Units.Centimeters.of(25.0), Units.Degrees.of(15))
+            // ya no es necesario pero estan comentados por si falla cuando lo pruebe en la vida real y si falle
+            return new PIDToPoseCommand(approachPose)//, Units.Centimeters.of(25.0), Units.Degrees.of(15)
                 .andThen(traversal);
         },
         Set.of(Drive.mInstance));

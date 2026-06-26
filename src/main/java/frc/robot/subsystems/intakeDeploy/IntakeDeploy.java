@@ -10,6 +10,11 @@ import org.littletonrobotics.frc2026.Mock.Logger;
 import com.ctre.phoenix6.hardware.CANcoder;
 
 import edu.wpi.first.math.filter.Debouncer;
+import edu.wpi.first.math.geometry.Pose3d;
+import edu.wpi.first.math.geometry.Rotation3d;
+import edu.wpi.first.math.geometry.Translation3d;
+import edu.wpi.first.networktables.NetworkTableInstance;
+import edu.wpi.first.networktables.StructPublisher;
 import edu.wpi.first.units.Units;
 import edu.wpi.first.wpilibj.Alert;
 import edu.wpi.first.wpilibj.Timer;
@@ -29,6 +34,11 @@ public class IntakeDeploy extends ServoMotorSubsystem<MotorIOTalonFX>{
 	public static IntakeDeploy getInstance() {
 		return mInstance;
 	}
+
+	private final StructPublisher<Pose3d> poweredBarPublisher = NetworkTableInstance.getDefault()
+			.getStructTopic("Mechanisms/Intake Deploy", Pose3d.struct)
+			.publish();
+
 	private final CANcoder intakeDeployCANcoder;
     public IntakeDeploy() {
 		super(
@@ -53,6 +63,7 @@ public class IntakeDeploy extends ServoMotorSubsystem<MotorIOTalonFX>{
     @Override
 	public void outputTelemetry() {
 		Logger.recordOutput("Intake Deploy/Pos", getPosition().in(Degrees));
+		poweredBarPublisher.set(new Pose3d(new Translation3d(0.2833,0,0.2247), new Rotation3d(0,0,0)));
 		super.outputTelemetry();
 	}
     public Command deployCommand(){

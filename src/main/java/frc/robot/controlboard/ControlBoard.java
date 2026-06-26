@@ -14,7 +14,8 @@ import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
-import frc.robot.commands.AutoPassCommands;
+import frc.robot.commands.AutoIntakeCommand;
+import frc.robot.commands.AutoPassCommand;
 import frc.robot.commands.AutoallignThenShootCommand;
 import frc.robot.commands.IntakeCommand;
 import frc.robot.commands.ShootCommand;
@@ -47,8 +48,11 @@ public class ControlBoard extends SubsystemBase {
 
 	public void driverControls() {
 		// autopass bump
-		Command passBumpCommand = AutoPassCommands.autoPass(false, true);
-		Command passTrenchCommand = AutoPassCommands.autoPass(false, false);
+		Command passBumpCommand = AutoPassCommand.autoPass(false, true);
+		Command passTrenchCommand = AutoPassCommand.autoPass(false, false);
+
+		// auto intake
+		Command autoIntakeCommand = AutoIntakeCommand.autoIntake(false);
 		// agarrar pos del robot para el auto allign
 		Supplier<Rotation2d> hubSupplier = () -> ShootCalculator.getInstance().getParameters().turretAngle().plus(Rotation2d.k180deg);
 
@@ -71,6 +75,11 @@ public class ControlBoard extends SubsystemBase {
 		.whileTrue(passBumpCommand);
 		driver.b()
 		.whileTrue(passTrenchCommand);
+
+		// auto intake
+		driver.leftBumper()
+		.whileTrue(autoIntakeCommand
+		.alongWith(new IntakeCommand(IntakeCommand.Action.FUELING)));
 
 
 		// activar y desactivar interpolaciones lo hare toggle?

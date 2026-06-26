@@ -166,7 +166,6 @@ public class PIDToPoseCommand extends Command {
 
 	@Override
 	public void initialize() {
-        SmartDashboard.putBoolean("AutoPassCommand", true);
         System.out.println("PIDToPoseCommand Init target: " + finalPose);
         atTarget = new DelayedBoolean(Timer.getFPGATimestamp(), delayTimeSeconds);
 	}

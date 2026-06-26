@@ -90,6 +90,7 @@ public class IntakeCommand extends Command {
         ShooterIndexer.mInstance.applySetpoint(ShooterIndexer.IDLE);
         IntakeDeploy.mInstance.deployCommand();
         SmartDashboard.putBoolean("SmartDashboard/Intake/Intaking", false);
+        SmartDashboard.putBoolean("4xShooter/Shooting", false);
 	}
 
 }
