@@ -55,20 +55,11 @@ public class AutoPassCommands {
             Pose2d pose = Drive.mInstance.getPose();
 
             // boolean targetBumpTrench = bump;//para ver que si sirva en simulador
-            boolean targetBump = Robot.isReal()||bump;
+            boolean targetBump = Robot.isReal()&&bump;
 
             // que bumpers usar
             Translation2d[] centersToUse = targetBump?// true usar bump else trench
                 forceAllianceFlip?//el force allianceflip usar o no usar
-                    new Translation2d[]{
-                        TRENCH_CENTERS[2],
-                        TRENCH_CENTERS[3]
-                    }:
-                    new Translation2d[]{
-                        TRENCH_CENTERS[0],
-                        TRENCH_CENTERS[1]
-                    }:
-                forceAllianceFlip?//lo mismo de force alliance flip
                     new Translation2d[]{
                         BUMP_CENTERS[2],
                         BUMP_CENTERS[3]
@@ -76,8 +67,19 @@ public class AutoPassCommands {
                     new Translation2d[]{
                         BUMP_CENTERS[0],
                         BUMP_CENTERS[1]
+                    }:
+                forceAllianceFlip?//lo mismo de force alliance flip
+                    new Translation2d[]{
+                        TRENCH_CENTERS[2],
+                        TRENCH_CENTERS[3]
+                    }:
+                    new Translation2d[]{
+                        TRENCH_CENTERS[0],
+                        TRENCH_CENTERS[1]
                     };
 
+
+            // elejir bump o trench mas cercano
             Translation2d closestCenter = centersToUse[0];
             double minDistance = pose.getTranslation().getDistance(closestCenter);
             for (int i = 1; i < centersToUse.length; i++) {
@@ -93,15 +95,10 @@ public class AutoPassCommands {
             double gateStartX = x_c - 1.2;
             double gateEndX = x_c + 1.2;
 
-            System.out.println("gateStartX: " + gateStartX + " gateEndX: " + gateEndX);
-            System.out.println("Robot X: " + pose.getX());
-            System.out.println("Already inside gate: " + (pose.getX() > gateStartX && pose.getX() < gateEndX));
-
             double distToStart = Math.abs(pose.getX() - gateStartX);
             double distToEnd = Math.abs(pose.getX() - gateEndX);
             boolean reversed = distToEnd < distToStart;
 
-            System.out.println("reversed: " + reversed);
 
             double targetX = reversed ? gateEndX : gateStartX;
             double velocityX = reversed ? -5.0 : 5.0;
@@ -122,6 +119,7 @@ public class AutoPassCommands {
             }
 
             Pose2d approachPose = new Pose2d(targetX, targetY, targetRotation);
+            // Si preguntan porque le paso esos valores de 25cm y 25degrees es el margin error
             return new PIDToPoseCommand(approachPose, Units.Centimeters.of(25.0), Units.Degrees.of(15))
                 .andThen(traversal);
         },

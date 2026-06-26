@@ -180,22 +180,18 @@ public class PIDToPoseCommand extends Command {
         
         var request = DriveConstants.getPIDToPoseRequestUpdater(finalPose, translationController, headingController)
                 .apply(DriveConstants.PIDToPoseRequest);
-        System.out.println("Request type: " + request.getClass().getSimpleName());
         
         Drive.mInstance.setSwerveRequest(request);
 	}
 
 	@Override
 	public void end(boolean interrupted) {
-        System.out.println("PIDToPoseCommand end interrupted: " + interrupted);
-        SmartDashboard.putBoolean("AutoPassCommand", false);
 		Drive.mInstance.setSwerveRequest(new SwerveRequest.ApplyRobotSpeeds());
 	}
 
 	@Override
 	public boolean isFinished() {
         boolean done = atEndPose();
-        System.out.println("PIDToPoseCommand isFinished: " + done);
 		return done;
 	}
 
@@ -214,18 +210,6 @@ public class PIDToPoseCommand extends Command {
 										.minus(finalPose.getRotation())
 										.getRadians()))
 								< epsilonAngle.in(Units.Radians));
-
-		SmartDashboard.putBoolean("Auto Align PID/Completed", complete);
-		SmartDashboard.putBoolean(
-				"Auto Align PID/Translation Completed",
-				currentPose.getTranslation().getDistance(finalPose.getTranslation()) < epsilonDist.in(Units.Meters));
-		SmartDashboard.putBoolean(
-				"Auto Align PID/Rotation Completed",
-				MathUtil.angleModulus(Math.abs(currentPose
-								.getRotation()
-								.minus(finalPose.getRotation())
-								.getRadians()))
-						< epsilonAngle.in(Units.Radians));
 		SmartDashboard.putNumber(
 				"Auto Align PID/Distance Away Inches",
 				currentPose.getTranslation().getDistance(finalPose.getTranslation()) * 39.37);
