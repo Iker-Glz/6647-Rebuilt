@@ -35,10 +35,14 @@ public class AutoIntakeCommand {
     private static final Translation2d[] PASS_INTAKE = {
         new Translation2d(5.7, 1.8),//primera
         new Translation2d(5.7, 6.2),
-        new Translation2d(5.7, 3.2),// segunda pos
-        new Translation2d(5.7, 4.8),
-        new Translation2d(7.3, 3),// tercera pos
-        new Translation2d(7.3, 5),
+        new Translation2d(5.7, 3.5),// segunda pos
+        new Translation2d(5.7, 4.5),
+        new Translation2d(7.3, 3.5),// tercera pos
+        new Translation2d(7.3, 4.5),
+        new Translation2d(10.7, 1.8),//primera de intake otro hub
+        new Translation2d(10.7, 6.2),
+        new Translation2d(10.7, 4.2),// segunda pos
+        new Translation2d(10.7, 3.8)
 	};
 
 	private static Translation2d[] SHOOT_INTAKE = {
@@ -48,6 +52,8 @@ public class AutoIntakeCommand {
         new Translation2d(0.7, 7.5),
         new Translation2d(0.7, 2.5),// tercera pos
         new Translation2d(0.7, 5.5),
+        new Translation2d(),
+        new Translation2d()
 	};
 
     private static Translation2d[] PASS_INTAKE_FLIP = {
@@ -56,7 +62,11 @@ public class AutoIntakeCommand {
         AllianceFlipUtil.forceApply(PASS_INTAKE[2]),
 		AllianceFlipUtil.forceApply(PASS_INTAKE[3]),
         AllianceFlipUtil.forceApply(PASS_INTAKE[4]),
-		AllianceFlipUtil.forceApply(PASS_INTAKE[5])
+		AllianceFlipUtil.forceApply(PASS_INTAKE[5]),
+        AllianceFlipUtil.forceApply(PASS_INTAKE[6]),
+		AllianceFlipUtil.forceApply(PASS_INTAKE[7]),
+        AllianceFlipUtil.forceApply(PASS_INTAKE[8]),
+		AllianceFlipUtil.forceApply(PASS_INTAKE[9])
     };
     private static Translation2d[] SHOOT_INTAKE_FLIP = {
         AllianceFlipUtil.forceApply(SHOOT_INTAKE[0]),
@@ -64,7 +74,9 @@ public class AutoIntakeCommand {
         AllianceFlipUtil.forceApply(SHOOT_INTAKE[2]),
 		AllianceFlipUtil.forceApply(SHOOT_INTAKE[3]),
         AllianceFlipUtil.forceApply(SHOOT_INTAKE[4]),
-		AllianceFlipUtil.forceApply(SHOOT_INTAKE[5])
+		AllianceFlipUtil.forceApply(SHOOT_INTAKE[5]),
+        new Translation2d(),
+        new Translation2d()
     };
 
 
@@ -79,12 +91,16 @@ public class AutoIntakeCommand {
                     PASS_INTAKE_FLIP[0],
                     SHOOT_INTAKE_FLIP[0],
                     PASS_INTAKE_FLIP[1],
-                    SHOOT_INTAKE_FLIP[1]
+                    SHOOT_INTAKE_FLIP[1],
+                    PASS_INTAKE_FLIP[6],
+                    PASS_INTAKE_FLIP[7]
                 }:new Translation2d[]{
                     PASS_INTAKE[0],
                     SHOOT_INTAKE[0],
                     PASS_INTAKE[1],
-                    SHOOT_INTAKE[1]
+                    SHOOT_INTAKE[1],
+                    PASS_INTAKE[6],
+                    PASS_INTAKE[7]
                 };
                 
             // elejir path mas cercano
@@ -124,11 +140,15 @@ public class AutoIntakeCommand {
             for (RouteGroup group : groups) {
                 for (int i = 0; i < 2; i++) {
                     if (closestCenter == group.points()[i]) {
+                        //ir por cada uno para ver cual es
+                        // y ponerle su respectivo heading y si es shoot o no
                         nextPos = new Translation2d[]{
                             group.points()[i + 2],
                             group.points()[i + 4]
                         };
-                        if (pose.getY()>4&&group.secondHeading().getDegrees()==90) {//para que tenga el heading bien sin importr derecha o
+                        
+                        if (pose.getY()>4&&group.secondHeading().getDegrees()==90) {
+                            //para que tenga el heading bien sin importar derecha o izquierda para shoot
                             secondTargetRotation=Rotation2d.fromDegrees(-90);
                         }
                         else{
@@ -137,6 +157,22 @@ public class AutoIntakeCommand {
                         shoot = group.shootSide();
                         break;
                     }
+                }
+                if (nextPos != null) break;// descubri que este seguia corriendo asi que le puse este otro break
+            }
+            if (nextPos == null){//por si es el pass de far
+                for (RouteGroup group : groups){
+                    for (int i = 6; i <= 7; i++){
+                        if (closestCenter == group.points()[i]){
+                            nextPos = new Translation2d[]{
+                                group.points()[i + 2]
+                            };
+                            secondTargetRotation = group.secondHeading();
+                            shoot = group.shootSide();
+                            break;
+                        }
+                    }
+                    if (nextPos != null) break;
                 }
             }
             // set rotation inicial
@@ -147,14 +183,19 @@ public class AutoIntakeCommand {
 
             Pose2d approachPose = new Pose2d(targetX, targetY, targetRotation);
             Pose2d secondPose = new Pose2d(nextPos[0].getX(), nextPos[0].getY(), targetRotation);
-            Pose2d thirdPose = new Pose2d(nextPos[1].getX(), nextPos[1].getY(), secondTargetRotation);
             // Si preguntan porque le paso esos valores de 25cm y 25degrees es el margin error
             // lo mismo que en autopasscommand , Units.Centimeters.of(25.0), Units.Degrees.of(15)
-            return new PIDToPoseCommand(approachPose)
+            if(closestCenter==PASS_INTAKE[6]||closestCenter==PASS_INTAKE[7]||closestCenter==PASS_INTAKE_FLIP[6]||closestCenter==PASS_INTAKE_FLIP[7]){
+                 return new PIDToPoseCommand(approachPose, Units.Centimeters.of(50.0), Units.Degrees.of(25))
+                .andThen(new PIDToPoseCommand(secondPose, Units.Centimeters.of(50.0), Units.Degrees.of(25)));
+            }else{
+                Pose2d thirdPose = new Pose2d(nextPos[1].getX(), nextPos[1].getY(), secondTargetRotation);
+                return new PIDToPoseCommand(approachPose, Units.Centimeters.of(50.0), Units.Degrees.of(25))
                 // .andThen(new IntakeCommand(IntakeCommand.Action.FUELING))//no sirve fuck
-                .andThen(new PIDToPoseCommand(secondPose))
-                .andThen(new PIDToRotationCommand(secondTargetRotation))
-                .andThen(new PIDToPoseCommand(thirdPose));
+                .andThen(new PIDToPoseCommand(secondPose, Units.Centimeters.of(50.0), Units.Degrees.of(25)))
+                .andThen(new PIDToRotationCommand(secondTargetRotation, Units.Degrees.of(25)))
+                .andThen(new PIDToPoseCommand(thirdPose, Units.Centimeters.of(50.0), Units.Degrees.of(25)));
+            }
         },
         Set.of(Drive.mInstance));
 }

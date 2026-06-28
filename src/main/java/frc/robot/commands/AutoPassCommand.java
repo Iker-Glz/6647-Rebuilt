@@ -102,7 +102,7 @@ public class AutoPassCommand {
 
 
             double targetX = reversed ? gateEndX : gateStartX;
-            double velocityX = reversed ? -5.0 : 5.0;
+            double velocityX = reversed ? -7.0 : 7.0;
             
             // el robot no cabe en trench a 45grados asi que lo pongo en 0 90 -90 y 180 
             Rotation2d targetRotation = targetBump?
@@ -119,7 +119,7 @@ public class AutoPassCommand {
             Pose2d approachPose = new Pose2d(targetX, targetY, targetRotation);
             // Si preguntan porque le paso esos valores de 25cm y 25degrees es el margin error
             // ya no es necesario pero estan comentados por si falla cuando lo pruebe en la vida real y si falle
-            return new PIDToPoseCommand(approachPose)//, Units.Centimeters.of(25.0), Units.Degrees.of(15)
+            return new PIDToPoseCommand(approachPose, Units.Centimeters.of(25.0), Units.Degrees.of(15))//, Units.Centimeters.of(25.0), Units.Degrees.of(15)
                 .andThen(traversal);
         },
         Set.of(Drive.mInstance));
