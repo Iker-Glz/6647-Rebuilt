@@ -26,10 +26,10 @@ import frc.robot.subsystems.hood.Hood;
 import frc.robot.subsystems.intakeDeploy.IntakeDeploy;
 import frc.robot.subsystems.shooter.ShootCalculator;
 
-public final class TrenchIntakeShoot extends AutoModeBase {
+public final class TrenchIntakeShoot2C extends AutoModeBase {
 
-    public TrenchIntakeShoot(AutoFactory factory) {
-        super(factory, "TrenchIntakeShoot");
+    public TrenchIntakeShoot2C(AutoFactory factory) {
+        super(factory, "TrenchIntakeShoot2C");
 
         AutoTrajectory path = trajectory("trenchIntakeShoot");
 		AutoTrajectory path2 = trajectory("trenchIntakeShoot2");
