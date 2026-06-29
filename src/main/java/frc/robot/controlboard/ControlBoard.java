@@ -54,7 +54,7 @@ public class ControlBoard extends SubsystemBase {
 		// auto intake
 		Command autoIntakeCommand = AutoIntakeCommand.autoIntake(false);
 		// agarrar pos del robot para el auto allign
-		Supplier<Rotation2d> hubSupplier = () -> ShootCalculator.getInstance().getParameters().turretAngle().plus(Rotation2d.k180deg);
+		Supplier<Rotation2d> robotPosHead = () -> ShootCalculator.getInstance().getParameters().turretAngle().plus(Rotation2d.k180deg);
 
 		// intake y exaust
 		driver.leftTrigger(0.1)
@@ -64,7 +64,7 @@ public class ControlBoard extends SubsystemBase {
 	
 		// main shooter
 		driver.rightTrigger(0.1)
-			.whileTrue(new AutoallignThenShootCommand(hubSupplier));
+			.whileTrue(new AutoallignThenShootCommand(robotPosHead));
 		// shooting sin auto allign solo por si acaso
 		driver.rightBumper()
 			.whileTrue(new IntakeCommand(IntakeCommand.Action.FUELING));

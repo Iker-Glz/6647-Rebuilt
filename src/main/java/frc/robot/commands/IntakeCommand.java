@@ -73,7 +73,6 @@ public class IntakeCommand extends Command {
                 break;
             case INTAKE:
                 Intake.mInstance.setState(Intake.State.INTAKING);
-                IndexerTubes.mInstance.setState(IndexerTubes.State.FUELING);
                 IntakeDeploy.mInstance.deployCommand();
 				SmartDashboard.putBoolean("SmartDashboard/Intake/Intaking", true);
                 if (Robot.isSimulation()) {
@@ -113,7 +112,7 @@ public class IntakeCommand extends Command {
             BallSim.collectBall(ballPos);
             Robot.ballSim.intake();// tenemos bola :)
             SmartDashboard.putNumber("BallSim/HeldCount", Robot.ballSim.getHeldBalls());
-            break; // only intake one per loop
+            break;
         }
     }
     }

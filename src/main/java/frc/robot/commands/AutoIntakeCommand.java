@@ -162,7 +162,7 @@ public class AutoIntakeCommand {
             }
             if (nextPos == null){//por si es el pass de far
                 for (RouteGroup group : groups){
-                    for (int i = 6; i <= 7; i++){
+                    for (int i = 6; i <= 7; i++){   
                         if (closestCenter == group.points()[i]){
                             nextPos = new Translation2d[]{
                                 group.points()[i + 2]

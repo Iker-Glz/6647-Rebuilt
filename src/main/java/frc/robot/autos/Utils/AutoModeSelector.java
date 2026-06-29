@@ -8,7 +8,7 @@ import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import frc.robot.RobotConstants;
-import frc.robot.autos.AutoEjemplo;
+import frc.robot.autos.TrenchIntakeShoot;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -30,7 +30,7 @@ public class AutoModeSelector {
 	public AutoModeSelector(AutoFactory factory) {
 		this.mFactory = factory;
 		
-		mAutoMap.put("AutoEjemplo",f -> new AutoEjemplo(f));
+		mAutoMap.put("TrenchIntakeShoot",f -> new TrenchIntakeShoot(f));
 		// ─────────────────────────────────────────────────────────────────────
 
 		// Add every registered auto into the chooser in one loop

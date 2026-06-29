@@ -76,7 +76,7 @@
  },
  "generationFeatures":[],
  "codegen":{
-  "root":"..\\C:\\RbuiltOff-VTemplate\\src\\main\\deploy\\choreo",
+  "root":"",
   "genVars":true,
   "genTrajData":true,
   "useChoreoLib":true

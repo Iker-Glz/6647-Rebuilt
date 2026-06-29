@@ -33,7 +33,7 @@ public class AutoHelpers {
 	}
 
 	public static Command resetPoseIfWithoutEstimate(Pose2d pose) {
-		return new WaitCommand(0);//Commands.runOnce(() -> Drive.mInstance.resetPose(AllianceFlipUtil.apply(pose)));
+		return Commands.runOnce(() -> Drive.mInstance.resetPose(AllianceFlipUtil.apply(pose)));
 	}
 
 	public static final Rotation2d[] SNAP_ANGLES_TRENCH = {
