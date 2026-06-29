@@ -10,13 +10,16 @@ import org.ironmaple.simulation.SimulatedArena;
 import org.ironmaple.simulation.seasonspecific.rebuilt2026.RebuiltFuelOnFly;
 import org.littletonrobotics.frc2026.FieldConstants;
 import org.littletonrobotics.frc2026.Mock.Logger;
+import org.littletonrobotics.frc2026.launcher.LaunchCalculator;
 import org.littletonrobotics.frc2026.util.geometry.GeomUtil;
 
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Translation2d;
+import edu.wpi.first.math.geometry.Translation3d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.wpilibj.DriverStation;
+import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import frc.lib.util.ShooterPolynomial;
@@ -34,6 +37,8 @@ import lombok.experimental.ExtensionMethod;
 @ExtensionMethod({ GeomUtil.class })
 public class ShootCommand extends Command {
     protected final Supplier<Rotation2d> rotationSupplier;
+    private boolean wasShootReady = false;
+    private boolean simShotFired = false;
 
 	public ShootCommand(Supplier<Rotation2d> rotationSupplier) {
 		this.rotationSupplier = rotationSupplier;
@@ -48,11 +53,15 @@ public class ShootCommand extends Command {
 	@Override
 	public void initialize() {
         DriveConstants.setSupplierDirection(rotationSupplier);
+        wasShootReady = false;
+        simShotFired  = false;
 	}
 
 	@Override
 	public void execute() {
         DriveConstants.setSupplierDirection(rotationSupplier);
+        boolean isReady = shootReady();
+        Timer timer = new Timer();
         if (shootReady()) {
             Intake.mInstance.setState(Intake.State.FUELING);
             IndexerTubes.mInstance.setState(IndexerTubes.State.FUELING);
@@ -60,12 +69,45 @@ public class ShootCommand extends Command {
             IntakeDeploy.mInstance.pulseCommand();
             SmartDashboard.putBoolean("4xShooter/Shooting", true);
 
+            if (Robot.isSimulation()/*&&timer.hasElapsed(1.5)*/) {
+                fireSimBall();
+                SmartDashboard.putNumber("BallSim/HeldOnShootStart", Robot.ballSim.getHeldBalls());
+                // timer.restart();
+            }
+
         } else {
             Intake.mInstance.setState(Intake.State.IDLE);
 		    IndexerTubes.mInstance.setState(IndexerTubes.State.IDLE);
             ShooterIndexer.mInstance.applySetpoint(ShooterIndexer.IDLE);
             SmartDashboard.putBoolean("4xShooter/Shooting", false);
+            simShotFired = false;
         }
+        wasShootReady = isReady;
+    }
+    private void fireSimBall() {
+        // otra vex print en todo
+
+        if (Robot.ballSim.getHeldBalls() <= 0) {
+            return;
+        }
+
+        Pose2d robotPose = Drive.mInstance.getPose();
+
+        Translation3d shooterPos = new Translation3d(
+            robotPose.getX() + 0.3 * Math.cos(robotPose.getRotation().getRadians()),
+            robotPose.getY() + 0.3 * Math.sin(robotPose.getRotation().getRadians()),
+            0.6
+        );
+
+        double shootVel = 0.0508/* radio rueda shooter en metros*/ * LaunchCalculator.getInstance().calculate().flywheelSpeedRadS();
+        Robot.ballSim.shoot(
+            shooterPos,
+            shootVel,
+            LaunchCalculator.getInstance().calculate().hoodAngleDeg(),
+            robotPose.getRotation().getRadians()+Math.PI
+        );
+
+        SmartDashboard.putNumber("BallSim/HeldCount", Robot.ballSim.getHeldBalls());
     }
 
 	@Override
