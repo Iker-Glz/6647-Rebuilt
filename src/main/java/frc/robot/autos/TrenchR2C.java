@@ -26,13 +26,13 @@ import frc.robot.subsystems.hood.Hood;
 import frc.robot.subsystems.intakeDeploy.IntakeDeploy;
 import frc.robot.subsystems.shooter.ShootCalculator;
 
-public final class TrenchIntakeShoot2C extends AutoModeBase {
+public final class TrenchR2C extends AutoModeBase {
 
-    public TrenchIntakeShoot2C(AutoFactory factory) {
-        super(factory, "TrenchIntakeShoot2C");
+    public TrenchR2C(AutoFactory factory) {
+        super(factory, "TrenchR2C");
 
-        AutoTrajectory path = trajectory("trenchIntakeShoot");
-		AutoTrajectory path2 = trajectory("trenchIntakeShoot2");
+        AutoTrajectory path = trajectory("trenchR2C");
+		AutoTrajectory path2 = trajectory("trenchR2C2");
 		Pose2d startPose = FieldLayout.handleAllianceFlip(path.getInitialPose().get(), RobotConstants.isRedAlliance);
 
 		Hood.mInstance.setStateCommand(Hood.State.SHOOTING);
