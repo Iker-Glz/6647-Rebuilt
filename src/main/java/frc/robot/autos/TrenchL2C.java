@@ -25,6 +25,7 @@ import frc.robot.subsystems.drive.Drive;
 import frc.robot.subsystems.hood.Hood;
 import frc.robot.subsystems.intakeDeploy.IntakeDeploy;
 import frc.robot.subsystems.shooter.ShootCalculator;
+import frc.robot.subsystems.shooter.Shooter;
 
 public final class TrenchL2C extends AutoModeBase {
 
@@ -35,7 +36,7 @@ public final class TrenchL2C extends AutoModeBase {
 		AutoTrajectory path2 = trajectory("trenchL2C2");
 		Pose2d startPose = FieldLayout.handleAllianceFlip(path.getInitialPose().get(), RobotConstants.isRedAlliance);
 
-		Hood.mInstance.setStateCommand(Hood.State.SHOOTING);
+		Shooter.mInstance.setStateCommand(Shooter.State.SHOOTING);
 		Command passTrenchCommand = AutoPassCommand.autoPass(false, false);
 		Supplier<Rotation2d> robotPosHead = () -> ShootCalculator.getInstance().getParameters().turretAngle().plus(Rotation2d.k180deg);
 		Supplier<AutoallignThenShootCommand> Shoot = () -> new AutoallignThenShootCommand(robotPosHead);

@@ -8,7 +8,9 @@ import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import frc.robot.RobotConstants;
+import frc.robot.autos.TrenchL1C;
 import frc.robot.autos.TrenchL2C;
+import frc.robot.autos.TrenchR1C;
 import frc.robot.autos.TrenchR2C;
 
 import java.util.ArrayList;
@@ -33,6 +35,8 @@ public class AutoModeSelector {
 		
 		mAutoMap.put("TrenchR2C",f -> new TrenchR2C(f));
 		mAutoMap.put("TrenchL2C",f -> new TrenchL2C(f));
+		mAutoMap.put("TrenchR1C",f -> new TrenchR1C(f));
+		mAutoMap.put("TrenchL1C",f -> new TrenchL1C(f));
 		// ─────────────────────────────────────────────────────────────────────
 
 		// Add every registered auto into the chooser in one loop

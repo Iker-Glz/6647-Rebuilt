@@ -27,6 +27,7 @@ import frc.robot.subsystems.intake.Intake.State;
 import frc.robot.subsystems.intakeDeploy.IntakeDeploy;
 import frc.robot.subsystems.shooterIndexer.ShooterIndexer;
 import frc.robot.subsystems.shooter.ShootCalculator;
+import frc.robot.subsystems.shooter.Shooter;
 
 public class ControlBoard extends SubsystemBase {
 	public static final ControlBoard mInstance = new ControlBoard();
@@ -84,9 +85,9 @@ public class ControlBoard extends SubsystemBase {
 
 		// activar y desactivar interpolaciones lo hare toggle?
 		driver.x()
-			.onTrue(Hood.mInstance.setStateCommand(Hood.State.SHOOTING));
+			.onTrue(Shooter.mInstance.setStateCommand(Shooter.State.SHOOTING));
 		driver.y()
-			.onTrue(Hood.mInstance.setStateCommand(Hood.State.IDLE));
+			.onTrue(Shooter.mInstance.setStateCommand(Shooter.State.IDLE));
 
 
 
