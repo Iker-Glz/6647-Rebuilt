@@ -9,6 +9,7 @@ import org.littletonrobotics.frc2026.launcher.LaunchCalculator;
 import org.littletonrobotics.frc2026.launcher.LaunchCalculator.LaunchParameters;
 
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import edu.wpi.first.wpilibj2.command.Command;
 import frc.lib.bases.FlywheelMotorSubsystem;
 import frc.lib.io.MotorIO.Setpoint;
 import frc.robot.subsystems.hood.Hood;
@@ -17,28 +18,44 @@ import frc.lib.io.MotorIOTalonFX;
 public class Shooter extends FlywheelMotorSubsystem<MotorIOTalonFX> {
     public static final Setpoint IDLE = Setpoint.withCoastSetpoint();
 
+    public enum State{
+        IDLE,
+        SHOOTING
+    }
+    public State state = State.IDLE;
     public static final Shooter mInstance = new Shooter();
 
     private Shooter() {
         super(ShooterConstants.getMotorIO(), "4xShooter", RadiansPerSecond.of(5.5));
     }
 
+    public void setState(State state){
+        this.state = state;
+    }
+
+    public State getState(){
+        return state;
+    }
+
+    public Command setStateCommand(State state){
+        return runOnce(() -> setState(state));
+    }
+
      @Override
      public void periodic() {
         super.periodic();
         LaunchParameters launchParams = LaunchCalculator.getInstance().calculate();
-        //Regresiones hacer lunes mas tarde veo si meto flywheel y shotocalculator
-        if(Hood.mInstance.getState()==Hood.State.IDLE){
-            SmartDashboard.putString("4xShooter/StringState", "IDLE");
-            applySetpoint(IDLE);
-        }else{
-            SmartDashboard.putString("4xShooter/StringState", "INTERPOLATION");
-            applySetpoint(Setpoint.withVelocitySetpoint(RadiansPerSecond.of(200)));
-            // applySetpoint(Setpoint.withVelocitySetpoint(RadiansPerSecond.of(launchParams.flywheelSpeedRadS())));
+        switch(state){
+            case IDLE:
+                applySetpoint(IDLE);
+                break;
+            case SHOOTING:
+                applySetpoint(Setpoint.withVelocitySetpoint(RadiansPerSecond.of(200)));
+                // applySetpoint(Setpoint.withVelocitySetpoint(RadiansPerSecond.of(launchParams.flywheelSpeedRadS())));
         }
         SmartDashboard.putNumber("4xShooter/Velocity Rotations Per Second", getVelocity().in(RadiansPerSecond));
 		SmartDashboard.putNumber("4xShooter/Setpoint Rotations Per Second", RotationsPerSecond.fromBaseUnits(getSetpoint().baseUnits));
-        SmartDashboard.putString("4xShooter/Current State", (Hood.mInstance.getState()==Hood.State.IDLE)?"IDLE":"ACTIVE");
+        SmartDashboard.putString("4xShooter/Current State", (Shooter.mInstance.getState()==Shooter.State.IDLE)?"IDLE":"ACTIVE");
 
      }
      
