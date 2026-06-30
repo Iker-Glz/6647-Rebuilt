@@ -27,6 +27,7 @@ import frc.robot.subsystems.intake.Intake.State;
 import frc.robot.subsystems.intakeDeploy.IntakeDeploy;
 import frc.robot.subsystems.shooterIndexer.ShooterIndexer;
 import frc.robot.subsystems.shooter.ShootCalculator;
+import frc.robot.subsystems.shooter.Shooter;
 
 public class ControlBoard extends SubsystemBase {
 	public static final ControlBoard mInstance = new ControlBoard();
@@ -63,35 +64,35 @@ public class ControlBoard extends SubsystemBase {
 			.whileTrue(new IntakeCommand(IntakeCommand.Action.EXAUST));
 	
 		// main shooter
-		driver.rightTrigger(0.1)
-			.whileTrue(new AutoallignThenShootCommand(robotPosHead));
-		// shooting sin auto allign solo por si acaso
-		driver.rightBumper()
-			.whileTrue(new IntakeCommand(IntakeCommand.Action.FUELING));
+		// driver.rightTrigger(0.1)
+		// 	.whileTrue(new AutoallignThenShootCommand(robotPosHead));
+		// // shooting sin auto allign solo por si acaso
+		// driver.rightBumper()
+		// 	.whileTrue(new IntakeCommand(IntakeCommand.Action.FUELING));
 
 
-		// autopass commands
-		driver.a()
-		.whileTrue(passBumpCommand);
-		driver.b()
-		.whileTrue(passTrenchCommand);
+		// // autopass commands
+		// driver.a()
+		// .whileTrue(passBumpCommand);
+		// driver.b()
+		// .whileTrue(passTrenchCommand);
 
-		// auto intake
-		driver.leftBumper()
-		.whileTrue(autoIntakeCommand
-		.alongWith(new IntakeCommand(IntakeCommand.Action.FUELING)));
+		// // auto intake
+		// driver.leftBumper()
+		// .whileTrue(autoIntakeCommand
+		// .alongWith(new IntakeCommand(IntakeCommand.Action.INTAKE)));
 
 
-		// activar y desactivar interpolaciones lo hare toggle?
-		driver.x()
-			.onTrue(Hood.mInstance.setStateCommand(Hood.State.SHOOTING));
-		driver.y()
-			.onTrue(Hood.mInstance.setStateCommand(Hood.State.IDLE));
+		// // activar y desactivar interpolaciones lo hare toggle?
+		// driver.x()
+		// 	.onTrue(Shooter.mInstance.setStateCommand(Shooter.State.SHOOTING));
+		// driver.y()
+		// 	.onTrue(Shooter.mInstance.setStateCommand(Shooter.State.IDLE));
 
 
 
 		// retraer intake deploy por si acaso
-		operator.a()
+		driver.a()
 			.onTrue(IntakeDeploy.mInstance.retractCommand());
 
 		// offsets hood por si acaso

@@ -32,6 +32,7 @@ public class IntakeDeployConstants {
 
 	public static final Angle kdeployangle = Units.Degrees.of(5.0);
 	public static final Angle kretractangle = Units.Degrees.of(125.0);
+	public static final Angle kpulseangle = Units.Degrees.of(100.0);
 
 	public static final Angle kEpsilonThreshold = Units.Degrees.of(15.0);
 
@@ -77,7 +78,7 @@ public class IntakeDeployConstants {
 	public static CANcoderConfiguration getCancoderConfig() {
 		CANcoderConfiguration config = new CANcoderConfiguration();
 		config.MagnetSensor.AbsoluteSensorDiscontinuityPoint = 1;
-		config.MagnetSensor.MagnetOffset =  -(-1.3964);
+		config.MagnetSensor.MagnetOffset =  -0.603759765625;
 		config.MagnetSensor.SensorDirection = SensorDirectionValue.CounterClockwise_Positive;
 		return config;
 	}
