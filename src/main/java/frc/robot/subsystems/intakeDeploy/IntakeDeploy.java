@@ -28,6 +28,7 @@ import frc.robot.Ports;
 public class IntakeDeploy extends ServoMotorSubsystem<MotorIOTalonFX>{
     public static final Setpoint DEPLOY = Setpoint.withMotionMagicSetpoint(IntakeDeployConstants.kdeployangle);
 	public static final Setpoint RETRACTED = Setpoint.withMotionMagicSetpoint(IntakeDeployConstants.kretractangle);
+	public static final Setpoint PULSE = Setpoint.withMotionMagicSetpoint(IntakeDeployConstants.kretractangle);
 	public static final Setpoint IDLE = Setpoint.withCoastSetpoint();
 
 	public static IntakeDeploy mInstance = new IntakeDeploy();
@@ -91,7 +92,7 @@ public class IntakeDeploy extends ServoMotorSubsystem<MotorIOTalonFX>{
 			@Override
 			public void execute() {
 				if (deployPhase && timer.hasElapsed(1.5)) {
-					applySetpoint(RETRACTED);
+					applySetpoint(PULSE);
 					deployPhase = false;
 					timer.restart();
 				} else if (!deployPhase && timer.hasElapsed(1.5)) {

@@ -6,16 +6,16 @@ package frc.robot;
 public enum Ports {
 	
 	INTAKE_CANCODER(-14, "6647_Mechanisms"),
-	INTAKE_DEPLOY(-15, "6647_Mechanisms"),
-	INTAKE(-16, "6647_Mechanisms"),
-	INTAKE2(-18, "6647_Mechanisms"),
+	INTAKE_DEPLOY(21, "rio"),
+	INTAKE(16, "rio"),
+	INTAKE2(23, "rio"),
 
 	HOOD(-17, "6647_Mechanisms"),
 
-	SHOOTER_FRONTLEFTF(20, "rio"),
-	SHOOTER_BACKLEFT(22, "rio"),
-	SHOOTER_FRONTRIGHTF(15, "rio"),
-	SHOOTER_BACKRIGHTF(24, "rio"),
+	SHOOTER_FRONTLEFTF(-20, "rio"),
+	SHOOTER_BACKLEFT(-22, "rio"),
+	SHOOTER_FRONTRIGHTF(-15, "rio"),
+	SHOOTER_BACKRIGHTF(-24, "rio"),
 
 	SHOOTER_INDEXLEFT(-24, "6647_Mechanisms"),
 	SHOOTER_INDEXRIGHTF(-25, "6647_Mechanisms"),
