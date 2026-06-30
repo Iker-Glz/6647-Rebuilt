@@ -7,8 +7,8 @@ public enum Ports {
 	
 	INTAKE_CANCODER(-14, "6647_Mechanisms"),
 	INTAKE_DEPLOY(-15, "6647_Mechanisms"),
-	FUEL_ROLLERS(-16, "6647_Mechanisms"),
-	FUEL_ROLLERSF(-18, "6647_Mechanisms"),
+	INTAKE(-16, "6647_Mechanisms"),
+	INTAKE2(-18, "6647_Mechanisms"),
 
 	HOOD(-17, "6647_Mechanisms"),
 

@@ -51,13 +51,13 @@ public class IntakeConstants {
         config.mainConfig = getFXConfig();
         config.time = Units.Minute;
         config.unit = Units.Rotations;
-        config.mainID = Ports.FUEL_ROLLERS.id;
-        config.mainBus = Ports.FUEL_ROLLERS.bus;
-        config.mainName = "FUEL_ROLLERS";
-        config.followerIDs = new int[] { Ports.FUEL_ROLLERSF.id};
-        config.followerBuses = new String[] { Ports.FUEL_ROLLERSF.bus };
+        config.mainID = Ports.INTAKE.id;
+        config.mainBus = Ports.INTAKE.bus;
+        config.mainName = "INTAKE";
+        config.followerIDs = new int[] { Ports.INTAKE2.id};
+        config.followerBuses = new String[] { Ports.INTAKE2.bus };
         config.followerOpposeMain = new MotorAlignmentValue[] { MotorAlignmentValue.Opposed };
-        config.followerNames = new String[] {"FUEL_ROLLERSF"};
+        config.followerNames = new String[] {"INTAKE2"};
         return config;
     }
 
