@@ -25,17 +25,18 @@ import frc.robot.subsystems.drive.Drive;
 import frc.robot.subsystems.hood.Hood;
 import frc.robot.subsystems.intakeDeploy.IntakeDeploy;
 import frc.robot.subsystems.shooter.ShootCalculator;
+import frc.robot.subsystems.shooter.Shooter;
 
-public final class ADBackR2C extends AutoModeBase {
+public final class ADBackL2C extends AutoModeBase {
 
-    public ADBackR2C (AutoFactory factory) {
-        super(factory, "ADBackR2C");
+    public ADBackL2C (AutoFactory factory) {
+        super(factory, "ADBackL2C");
 
-        AutoTrajectory path = trajectory("ADBackR2C1");
-		AutoTrajectory path2 = trajectory("ADBackR2C2");
+        AutoTrajectory path = trajectory("ADBackL2C1");
+		AutoTrajectory path2 = trajectory("ADBackL2C2");
 		Pose2d startPose = FieldLayout.handleAllianceFlip(path.getInitialPose().get(), RobotConstants.isRedAlliance);
 
-		Hood.mInstance.setStateCommand(Hood.State.SHOOTING);
+		Shooter.mInstance.setStateCommand(Shooter.State.SHOOTING);
 		Command passTrenchCommand = AutoPassCommand.autoPass(false, false);
 		Supplier<Rotation2d> robotPosHead = () -> ShootCalculator.getInstance().getParameters().turretAngle().plus(Rotation2d.k180deg);
 		Supplier<AutoallignThenShootCommand> Shoot = () -> new AutoallignThenShootCommand(robotPosHead);
