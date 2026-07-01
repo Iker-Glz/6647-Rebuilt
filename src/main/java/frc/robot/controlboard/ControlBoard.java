@@ -7,11 +7,13 @@ import org.littletonrobotics.frc2026.launcher.LaunchCalculator;
 import com.ctre.phoenix6.swerve.SwerveRequest;
 
 import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.wpilibj.PS5Controller;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import edu.wpi.first.wpilibj2.command.button.CommandPS5Controller;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import frc.robot.commands.AutoIntakeCommand;
@@ -32,12 +34,14 @@ import frc.robot.subsystems.shooter.Shooter;
 public class ControlBoard extends SubsystemBase {
 	public static final ControlBoard mInstance = new ControlBoard();
 
-	private CommandXboxController driver = ControlBoardConstants.mDriverController;
+	private CommandPS5Controller driver = new CommandPS5Controller(0);
+	// private CommandXboxController driver = ControlBoardConstants.mDriverController;
 	private CommandXboxController operator = ControlBoardConstants.mOperatorController;
 
 	public void configureBindings() {
 
-		driver.back()
+		// driver.back() //control xbox
+		driver.create() //control play5
 				.onTrue(Commands.runOnce(
 						() -> {
 							Drive.mInstance.getGeneratedDrive().seedFieldCentric(Rotation2d.k180deg);
@@ -58,29 +62,35 @@ public class ControlBoard extends SubsystemBase {
 		Supplier<Rotation2d> robotPosHead = () -> ShootCalculator.getInstance().getParameters().turretAngle().plus(Rotation2d.k180deg);
 
 		// intake y exaust
-		driver.leftTrigger(0.1)
+		// driver.leftTrigger(0.1) //control xbox
+		driver.L2() //control play5
 			 .whileTrue(new IntakeCommand(IntakeCommand.Action.INTAKE));
 		driver.povDown()
 			.whileTrue(new IntakeCommand(IntakeCommand.Action.EXAUST));
 	
 		// main shooter
-		// driver.rightTrigger(0.1)
-		// 	.whileTrue(new AutoallignThenShootCommand(robotPosHead));
-		// // shooting sin auto allign solo por si acaso
-		// driver.rightBumper()
-		// 	.whileTrue(new IntakeCommand(IntakeCommand.Action.FUELING));
+		// driver.rightTrigger(0.1)//control xbox
+		driver.R2() //control play5
+			.whileTrue(new AutoallignThenShootCommand(robotPosHead));
+		// shooting sin auto allign solo por si acaso
+		// driver.rightBumper()//control xbox
+		driver.R1() //control play5
+			.whileTrue(new IntakeCommand(IntakeCommand.Action.FUELING));
 
 
 		// // autopass commands
-		// driver.a()
-		// .whileTrue(passBumpCommand);
-		// driver.b()
-		// .whileTrue(passTrenchCommand);
+		// driver.a()//control xbox
+		driver.cross()
+		.whileTrue(passBumpCommand);
+		// driver.b()//control xbox
+		driver.circle()
+		.whileTrue(passTrenchCommand);
 
 		// // auto intake
-		// driver.leftBumper()
-		// .whileTrue(autoIntakeCommand
-		// .alongWith(new IntakeCommand(IntakeCommand.Action.INTAKE)));
+		// driver.leftBumper()//control xbox
+		driver.L1()//control play5
+		.whileTrue(autoIntakeCommand
+		.alongWith(new IntakeCommand(IntakeCommand.Action.INTAKE)));
 
 
 		// // activar y desactivar interpolaciones lo hare toggle?
@@ -92,8 +102,9 @@ public class ControlBoard extends SubsystemBase {
 
 
 		// retraer intake deploy por si acaso
-		driver.a()
-			.onTrue(IntakeDeploy.mInstance.retractCommand());
+		// driver.a()//control xbox
+		// driver.cross()//control play5
+		// 	.onTrue(IntakeDeploy.mInstance.retractCommand());
 
 		// offsets hood por si acaso
 		operator.rightBumper()
