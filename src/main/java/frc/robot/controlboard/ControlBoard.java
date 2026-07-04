@@ -7,6 +7,9 @@ import org.littletonrobotics.frc2026.launcher.LaunchCalculator;
 import com.ctre.phoenix6.swerve.SwerveRequest;
 
 import edu.wpi.first.math.geometry.Rotation2d;
+import static edu.wpi.first.units.Units.Volts;
+
+import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj.PS5Controller;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -16,6 +19,7 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.button.CommandPS5Controller;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
+import frc.lib.io.MotorIO.Setpoint;
 import frc.robot.commands.AutoIntakeCommand;
 import frc.robot.commands.AutoPassCommand;
 import frc.robot.commands.AutoallignThenShootCommand;
@@ -70,34 +74,36 @@ public class ControlBoard extends SubsystemBase {
 	
 		// main shooter
 		// driver.rightTrigger(0.1)//control xbox
-		driver.R2() //control play5
-			.whileTrue(new AutoallignThenShootCommand(robotPosHead));
+		// driver.R2() //control play5
+		// 	.whileTrue(new AutoallignThenShootCommand(robotPosHead));
 		// shooting sin auto allign solo por si acaso
 		// driver.rightBumper()//control xbox
-		driver.R1() //control play5
-			.whileTrue(new IntakeCommand(IntakeCommand.Action.FUELING));
+		driver.cross() //control play5
+			.whileTrue(new InstantCommand(()->ShooterIndexer.mInstance.applySetpoint(Setpoint.withVoltageSetpoint(Voltage.ofBaseUnits(9, Volts))))
+			.alongWith(new InstantCommand(()->System.out.println("CROSS PRESSED"))))
+			.onFalse(new InstantCommand(()->ShooterIndexer.mInstance.applySetpoint(Setpoint.withNeutralSetpoint())));
 
 
 		// // autopass commands
 		// driver.a()//control xbox
-		driver.cross()
-		.whileTrue(passBumpCommand);
+		// driver.cross()
+		// .whileTrue(passBumpCommand);
 		// driver.b()//control xbox
-		driver.circle()
-		.whileTrue(passTrenchCommand);
+		// driver.circle()
+		// .whileTrue(passTrenchCommand);
 
 		// // auto intake
 		// driver.leftBumper()//control xbox
-		driver.L1()//control play5
-		.whileTrue(autoIntakeCommand
-		.alongWith(new IntakeCommand(IntakeCommand.Action.INTAKE)));
+		// driver.L1()//control play5
+		// .whileTrue(autoIntakeCommand
+		// .alongWith(new IntakeCommand(IntakeCommand.Action.INTAKE)));
 
 
 		// // activar y desactivar interpolaciones lo hare toggle?
-		// driver.x()
-		// 	.onTrue(Shooter.mInstance.setStateCommand(Shooter.State.SHOOTING));
-		// driver.y()
-		// 	.onTrue(Shooter.mInstance.setStateCommand(Shooter.State.IDLE));
+		driver.square()
+			.onTrue(Shooter.mInstance.setStateCommand(Shooter.State.SHOOTING));
+		driver.triangle()
+			.onTrue(Shooter.mInstance.setStateCommand(Shooter.State.IDLE));
 
 
 

@@ -11,7 +11,7 @@ import frc.lib.io.MotorIOTalonFX;
 public class ShooterIndexer extends MotorSubsystem<MotorIOTalonFX> {
     public static final Setpoint IDLE = Setpoint.withNeutralSetpoint();
     public static final Setpoint SHOOTING = Setpoint.withVoltageSetpoint(Voltage.ofBaseUnits(9, Volts));
-	public static final Setpoint EXAUSTING = Setpoint.withDutyCycleSetpoint(Percent.of(-5));
+    public static final Setpoint EXAUSTING = Setpoint.withDutyCycleSetpoint(Percent.of(-5));
 
 
     public static final ShooterIndexer mInstance = new ShooterIndexer();
