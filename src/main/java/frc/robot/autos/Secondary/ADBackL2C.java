@@ -1,4 +1,4 @@
-package frc.robot.autos;
+package frc.robot.autos.Secondary;
 
 import java.util.function.Supplier;
 

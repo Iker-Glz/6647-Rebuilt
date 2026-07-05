@@ -38,14 +38,15 @@ import frc.robot.subsystems.shooter.Shooter;
 public class ControlBoard extends SubsystemBase {
 	public static final ControlBoard mInstance = new ControlBoard();
 
-	private CommandPS5Controller driver = new CommandPS5Controller(0);
-	// private CommandXboxController driver = ControlBoardConstants.mDriverController;
+	private CommandPS5Controller driverps5 = ControlBoardConstants.mDriverPS5Controller;
+	private CommandPS5Controller operatorps5 = ControlBoardConstants.mOperatorPS5Controller;
+	private CommandXboxController driver = ControlBoardConstants.mDriverController;
 	private CommandXboxController operator = ControlBoardConstants.mOperatorController;
 
 	public void configureBindings() {
 
-		// driver.back() //control xbox
-		driver.create() //control play5
+		driver.back() //control xbox
+		// driverps5.create() //control play5
 				.onTrue(Commands.runOnce(
 						() -> {
 							Drive.mInstance.getGeneratedDrive().seedFieldCentric(Rotation2d.k180deg);
@@ -66,50 +67,52 @@ public class ControlBoard extends SubsystemBase {
 		Supplier<Rotation2d> robotPosHead = () -> ShootCalculator.getInstance().getParameters().turretAngle().plus(Rotation2d.k180deg);
 
 		// intake y exaust
-		// driver.leftTrigger(0.1) //control xbox
-		driver.L2() //control play5
+		driver.leftTrigger(0.1) //control xbox
+		// driverps5.L2() //control play5
 			 .whileTrue(new IntakeCommand(IntakeCommand.Action.INTAKE));
 		driver.povDown()
 			.whileTrue(new IntakeCommand(IntakeCommand.Action.EXAUST));
 	
 		// main shooter
-		// driver.rightTrigger(0.1)//control xbox
-		// driver.R2() //control play5
-		// 	.whileTrue(new AutoallignThenShootCommand(robotPosHead));
+		driver.rightTrigger(0.1)//control xbox
+		// driverps5.R2() //control play5
+			.whileTrue(new AutoallignThenShootCommand(robotPosHead));
 		// shooting sin auto allign solo por si acaso
-		// driver.rightBumper()//control xbox
-		driver.cross() //control play5
+		driver.rightBumper()//control xbox
+		// driverps5.cross() //control play5
 			.whileTrue(new InstantCommand(()->ShooterIndexer.mInstance.applySetpoint(Setpoint.withVoltageSetpoint(Voltage.ofBaseUnits(9, Volts))))
 			.alongWith(new InstantCommand(()->System.out.println("CROSS PRESSED"))))
 			.onFalse(new InstantCommand(()->ShooterIndexer.mInstance.applySetpoint(Setpoint.withNeutralSetpoint())));
 
 
-		// // autopass commands
-		// driver.a()//control xbox
-		// driver.cross()
-		// .whileTrue(passBumpCommand);
-		// driver.b()//control xbox
-		// driver.circle()
-		// .whileTrue(passTrenchCommand);
+		// autopass commands
+		driver.a()//control xbox
+		// driverps5.cross()
+		.whileTrue(passBumpCommand);
+		driver.b()//control xbox
+		// driverps5.circle()
+		.whileTrue(passTrenchCommand);
 
-		// // auto intake
-		// driver.leftBumper()//control xbox
-		// driver.L1()//control play5
-		// .whileTrue(autoIntakeCommand
-		// .alongWith(new IntakeCommand(IntakeCommand.Action.INTAKE)));
+		// auto intake
+		driver.leftBumper()//control xbox
+		// driverps5.L1()//control play5
+			.whileTrue(autoIntakeCommand
+			.alongWith(new IntakeCommand(IntakeCommand.Action.INTAKE)));
 
 
 		// // activar y desactivar interpolaciones lo hare toggle?
-		driver.square()
+		driver.x()//control xbox
+		// driverps5.square()//control play5
 			.onTrue(Shooter.mInstance.setStateCommand(Shooter.State.SHOOTING));
-		driver.triangle()
+		driver.y()//control xbox
+		// driverps5.triangle()//control play5
 			.onTrue(Shooter.mInstance.setStateCommand(Shooter.State.IDLE));
 
 
 
 		// retraer intake deploy por si acaso
 		// driver.a()//control xbox
-		// driver.cross()//control play5
+		// driverps5.cross()//control play5
 		// 	.onTrue(IntakeDeploy.mInstance.retractCommand());
 
 		// offsets hood por si acaso

@@ -1,4 +1,4 @@
-package frc.robot.autos;
+package frc.robot.autos.Secondary;
 
 import java.util.function.Supplier;
 
@@ -27,13 +27,13 @@ import frc.robot.subsystems.intakeDeploy.IntakeDeploy;
 import frc.robot.subsystems.shooter.ShootCalculator;
 import frc.robot.subsystems.shooter.Shooter;
 
-public final class TrenchL1C extends AutoModeBase {
+public final class Trench2R2C extends AutoModeBase {
 
-    public TrenchL1C(AutoFactory factory) {
-        super(factory, "TrenchL1C");
+    public Trench2R2C(AutoFactory factory) {
+        super(factory, "Trench2R2C");
 
-        AutoTrajectory path = trajectory("trenchL1C");
-		AutoTrajectory path2 = trajectory("trenchL1C2");
+        AutoTrajectory path = trajectory("trench2R2C");
+		AutoTrajectory path2 = trajectory("trench2R2C2");
 		Pose2d startPose = FieldLayout.handleAllianceFlip(path.getInitialPose().get(), RobotConstants.isRedAlliance);
 
 		Shooter.mInstance.setStateCommand(Shooter.State.SHOOTING);
@@ -52,7 +52,8 @@ public final class TrenchL1C extends AutoModeBase {
 			AutoHelpers.resetPoseIfWithoutEstimate(startPose),
 			cmdWithAccuracy(path),
 			new ParallelDeadlineGroup(new WaitCommand(2), Shoot.get()).asProxy(),
-			cmdWithAccuracy(path2)
+			cmdWithAccuracy(path2),
+			new ParallelDeadlineGroup(new WaitCommand(2), Shoot.get()).asProxy()
 		);
     }
 }

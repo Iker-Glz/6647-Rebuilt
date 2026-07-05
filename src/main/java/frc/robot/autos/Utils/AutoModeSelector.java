@@ -8,13 +8,15 @@ import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import frc.robot.RobotConstants;
-import frc.robot.autos.ADBackL2C;
-import frc.robot.autos.TrenchBumpL2C;
-import frc.robot.autos.TrenchBumpR2C;
-import frc.robot.autos.TrenchL1C;
-import frc.robot.autos.TrenchL2C;
-import frc.robot.autos.TrenchR1C;
-import frc.robot.autos.TrenchR2C;
+import frc.robot.autos.Main.TrenchBumpL2C;
+import frc.robot.autos.Main.TrenchBumpR2C;
+import frc.robot.autos.Main.TrenchL1C;
+import frc.robot.autos.Main.TrenchR1C;
+import frc.robot.autos.Secondary.ADBackL2C;
+import frc.robot.autos.Secondary.Trench2L2C;
+import frc.robot.autos.Secondary.Trench2R2C;
+import frc.robot.autos.Secondary.TrenchL2C;
+import frc.robot.autos.Secondary.TrenchR2C;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -43,6 +45,8 @@ public class AutoModeSelector {
 		mAutoMap.put("ADBackL2C",f -> new ADBackL2C(f));
 		mAutoMap.put("TrenchBumpR2C",f -> new TrenchBumpR2C(f));
 		mAutoMap.put("TrenchBumpL2C",f -> new TrenchBumpL2C(f));
+		mAutoMap.put("Trench2R2C",f -> new Trench2R2C(f));
+		mAutoMap.put("Trench2L2C",f -> new Trench2L2C(f));
 		// ─────────────────────────────────────────────────────────────────────
 
 		// Add every registered auto into the chooser in one loop

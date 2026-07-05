@@ -1,4 +1,4 @@
-package frc.robot.autos;
+package frc.robot.autos.Main;
 
 import java.util.function.Supplier;
 
@@ -27,13 +27,13 @@ import frc.robot.subsystems.intakeDeploy.IntakeDeploy;
 import frc.robot.subsystems.shooter.ShootCalculator;
 import frc.robot.subsystems.shooter.Shooter;
 
-public final class TrenchBumpR2C extends AutoModeBase {
+public final class TrenchBumpL2C extends AutoModeBase {
 
-    public TrenchBumpR2C(AutoFactory factory) {
-        super(factory, "TrenchBumpR2C");
+    public TrenchBumpL2C(AutoFactory factory) {
+        super(factory, "TrenchBumpL2C");
 
-        AutoTrajectory path = trajectory("trenchbumpR2C");
-		AutoTrajectory path2 = trajectory("trenchbumpR2C2");
+        AutoTrajectory path = trajectory("trenchbumpL2C");
+		AutoTrajectory path2 = trajectory("trenchbumpL2C2");
 		Pose2d startPose = FieldLayout.handleAllianceFlip(path.getInitialPose().get(), RobotConstants.isRedAlliance);
 
 		Shooter.mInstance.setStateCommand(Shooter.State.SHOOTING);
