@@ -110,7 +110,11 @@ public class BallSim {
             .getStructArrayTopic("BallSim/FieldBalls", Pose3d.struct)
             .publish();
 
-    // shoot
+    // shoot o cielos hermano me acabo de darcuenta que todo es lista excepto el shoot 
+    // por eso solo sale una disparada lo tendre que arreglar a ver si no se me olvida
+    // y tambien hace que si esta en el goal salga por atras si algun alex lee esto recuerdeme
+    // porque se mi olvida xd       en mi defenca no lo arreglo porque estoy de camino a tamaulipas
+    // y me queda poca pila asi que solo acabo el segundo auto y ya quedo 
     public void shoot(Translation3d startPos, double speed, double verticalAngleDeg, double robotHeadingRad) {
         if (heldBalls <= 0) return;
         position = startPos;
