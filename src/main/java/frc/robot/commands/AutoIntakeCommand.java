@@ -6,6 +6,8 @@ import org.littletonrobotics.frc2026.FieldConstants;
 import org.littletonrobotics.frc2026.util.geometry.AllianceFlipUtil;
 
 import edu.wpi.first.units.Units;
+import edu.wpi.first.units.measure.Angle;
+import edu.wpi.first.units.measure.Distance;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 
 import static edu.wpi.first.units.Units.Centimeters;
@@ -25,12 +27,17 @@ import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.networktables.StructArrayPublisher;
 import edu.wpi.first.wpilibj2.command.Command;  
 import edu.wpi.first.wpilibj2.command.DeferredCommand;
+import edu.wpi.first.wpilibj2.command.InstantCommand;
 import frc.lib.util.LimelightHelpers.PoseEstimate;
 import frc.robot.Robot;
 import frc.robot.autos.Utils.AutoHelpers;
 import frc.robot.subsystems.drive.Drive;
 
 public class AutoIntakeCommand {
+
+    // margin errors
+    private static final Distance MARGIN_ERROR_DIS = Units.Centimeters.of(50.0);
+    private static final Angle MARGIN_ERROR_ANG = Units.Degrees.of(25);
 
     private static final Translation2d[] PASS_INTAKE = {
         new Translation2d(5.7, 1.8),//primera
@@ -183,18 +190,22 @@ public class AutoIntakeCommand {
 
             Pose2d approachPose = new Pose2d(targetX, targetY, targetRotation);
             Pose2d secondPose = new Pose2d(nextPos[0].getX(), nextPos[0].getY(), targetRotation);
-            // Si preguntan porque le paso esos valores de 25cm y 25degrees es el margin error
+            // Si preguntan porque le paso esos valores de 25cm y 25degrees es el margin error los movi al inicio
             // lo mismo que en autopasscommand , Units.Centimeters.of(25.0), Units.Degrees.of(15)
             if(closestCenter==PASS_INTAKE[6]||closestCenter==PASS_INTAKE[7]||closestCenter==PASS_INTAKE_FLIP[6]||closestCenter==PASS_INTAKE_FLIP[7]){
-                 return new PIDToPoseCommand(approachPose, Units.Centimeters.of(50.0), Units.Degrees.of(25))
-                .andThen(new PIDToPoseCommand(secondPose, Units.Centimeters.of(50.0), Units.Degrees.of(25)));
+                 return new InstantCommand(()->SmartDashboard.putBoolean("AutoIntakeCommand", true))
+                .andThen(new PIDToPoseCommand(approachPose, MARGIN_ERROR_DIS, MARGIN_ERROR_ANG))
+                .andThen(new PIDToPoseCommand(secondPose, MARGIN_ERROR_DIS, MARGIN_ERROR_ANG))
+                .finallyDo((interrupted) -> SmartDashboard.putBoolean("AutoIntakeCommand", false));
             }else{
                 Pose2d thirdPose = new Pose2d(nextPos[1].getX(), nextPos[1].getY(), secondTargetRotation);
-                return new PIDToPoseCommand(approachPose, Units.Centimeters.of(50.0), Units.Degrees.of(25))
+                return new InstantCommand(()->SmartDashboard.putBoolean("AutoIntakeCommand", true))
+                .andThen(new PIDToPoseCommand(approachPose, MARGIN_ERROR_DIS, MARGIN_ERROR_ANG))
                 // .andThen(new IntakeCommand(IntakeCommand.Action.FUELING))//no sirve fuck
-                .andThen(new PIDToPoseCommand(secondPose, Units.Centimeters.of(50.0), Units.Degrees.of(25)))
-                .andThen(new PIDToRotationCommand(secondTargetRotation, Units.Degrees.of(25)))
-                .andThen(new PIDToPoseCommand(thirdPose, Units.Centimeters.of(50.0), Units.Degrees.of(25)));
+                .andThen(new PIDToPoseCommand(secondPose, MARGIN_ERROR_DIS, MARGIN_ERROR_ANG))
+                .andThen(new PIDToRotationCommand(secondTargetRotation, MARGIN_ERROR_ANG))
+                .andThen(new PIDToPoseCommand(thirdPose, MARGIN_ERROR_DIS, MARGIN_ERROR_ANG))
+                .finallyDo((interrupted) -> SmartDashboard.putBoolean("AutoIntakeCommand", false));
             }
         },
         Set.of(Drive.mInstance));

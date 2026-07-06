@@ -47,6 +47,5 @@ public class FollowYLineSwerveRequestCommand extends Command {
 	@Override
 	public void end(boolean interrupted) {
 		Drive.mInstance.setSwerveRequest(new SwerveRequest.FieldCentric());
-        SmartDashboard.putBoolean("AutoPassCommand", false);
 	}
 }

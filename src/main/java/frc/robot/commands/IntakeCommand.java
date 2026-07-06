@@ -46,7 +46,7 @@ public class IntakeCommand extends Command {
         SAVE
     }
 
-    private static final double INTAKE_RADIUS = 0.6;//cambiar despues
+    private static final double INTAKE_RADIUS = 0.6;//cambiar despues al final no lo use xd
 
     public Action action;
 
@@ -100,9 +100,6 @@ public class IntakeCommand extends Command {
         Translation2d intakePos = robotPose.getTranslation().plus(
             new Translation2d(0.4, robotPose.getRotation()) // tamano del intake variable
         );
-
-        GamePieceOnFieldSimulation closest = null;
-        double closestDist = INTAKE_RADIUS;
 
         for (Translation2d ballPos : BallSim.getAvailableBalls()) {
         if (!BallSim.isBallAvailable(ballPos)) continue;

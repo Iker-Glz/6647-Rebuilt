@@ -25,6 +25,7 @@ import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.networktables.StructArrayPublisher;
 import edu.wpi.first.wpilibj2.command.Command;  
 import edu.wpi.first.wpilibj2.command.DeferredCommand;
+import edu.wpi.first.wpilibj2.command.InstantCommand;
 import frc.robot.Robot;
 import frc.robot.autos.Utils.AutoHelpers;
 import frc.robot.subsystems.drive.Drive;
@@ -32,25 +33,25 @@ import frc.robot.subsystems.drive.Drive;
 public class AutoPassCommand {
 
     private static final Translation2d[] TRENCH_CENTERS = {
-			FieldConstants.RightTrench,
-			FieldConstants.LeftTrench,
-			AllianceFlipUtil.forceApply(FieldConstants.LeftTrench),
-			AllianceFlipUtil.forceApply(FieldConstants.RightTrench)
-	};
+            FieldConstants.RightTrench,
+            FieldConstants.LeftTrench,
+            AllianceFlipUtil.forceApply(FieldConstants.LeftTrench),
+            AllianceFlipUtil.forceApply(FieldConstants.RightTrench)
+    };
 
-	private static Translation2d[] BUMP_CENTERS = {
-			new Translation2d(FieldConstants.RightTrench.getX(), 5.536086559295654),
-			new Translation2d(FieldConstants.LeftTrench.getX(), 2.513244390487671),
-			new Translation2d(),
-			new Translation2d()
+    private static Translation2d[] BUMP_CENTERS = {
+            new Translation2d(FieldConstants.RightTrench.getX(), 5.536086559295654),
+            new Translation2d(FieldConstants.LeftTrench.getX(), 2.513244390487671),
+            new Translation2d(),
+            new Translation2d()
 
-	};
-	static {
-		BUMP_CENTERS[2] = AllianceFlipUtil.forceApply(BUMP_CENTERS[0]);
-		BUMP_CENTERS[3] = AllianceFlipUtil.forceApply(BUMP_CENTERS[1]);
-	}
+    };
+    static {
+        BUMP_CENTERS[2] = AllianceFlipUtil.forceApply(BUMP_CENTERS[0]);
+        BUMP_CENTERS[3] = AllianceFlipUtil.forceApply(BUMP_CENTERS[1]);
+    }
 
-	public static Command autoPass(boolean forceAllianceFlip, boolean bump) {
+    public static Command autoPass(boolean forceAllianceFlip, boolean bump) {
     return new DeferredCommand(
         () -> {
             Pose2d pose = Drive.mInstance.getPose();
@@ -119,8 +120,10 @@ public class AutoPassCommand {
             Pose2d approachPose = new Pose2d(targetX, targetY, targetRotation);
             // Si preguntan porque le paso esos valores de 25cm y 25degrees es el margin error
             // ya no es necesario pero estan comentados por si falla cuando lo pruebe en la vida real y si falle
-            return new PIDToPoseCommand(approachPose, Units.Centimeters.of(25.0), Units.Degrees.of(15))
-                .andThen(traversal);
+            return new InstantCommand(()->SmartDashboard.putBoolean("AutoPassCommand", true))
+                .andThen(new PIDToPoseCommand(approachPose, Units.Centimeters.of(25.0), Units.Degrees.of(15)))
+                .andThen(traversal)
+                .finallyDo((interrupted) -> SmartDashboard.putBoolean("AutoPassCommand", false));
         },
         Set.of(Drive.mInstance));
 }

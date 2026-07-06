@@ -49,8 +49,6 @@ public class BallSim {
         FieldConstants.fieldWidth / 2.0 - FieldConstants.Hub.innerWidth / 2.0;
     private static final double HUB_Y_MAX =
         FieldConstants.fieldWidth / 2.0 + FieldConstants.Hub.innerWidth / 2.0;
-    private static final double HUB_Z_MIN = FieldConstants.Hub.innerHeight;
-    private static final double HUB_Z_MAX = FieldConstants.Hub.height;
 
     private static final double HUB_EXIT_MARGIN = 0.10; // metros para que no quede pegada al hub
 
