@@ -72,6 +72,12 @@ public class ControlBoard extends SubsystemBase {
 			 .whileTrue(new IntakeCommand(IntakeCommand.Action.INTAKE));
 		driver.povDown()
 			.whileTrue(new IntakeCommand(IntakeCommand.Action.EXAUST));
+			
+		// auto intake
+		driver.leftBumper()//control xbox
+		// driverps5.L1()//control play5
+			.whileTrue(autoIntakeCommand
+			.alongWith(new IntakeCommand(IntakeCommand.Action.INTAKE)));
 	
 		// main shooter
 		driver.rightTrigger(0.1)//control xbox
@@ -92,12 +98,6 @@ public class ControlBoard extends SubsystemBase {
 		driver.b()//control xbox
 		// driverps5.circle()
 		.whileTrue(passTrenchCommand);
-
-		// auto intake
-		driver.leftBumper()//control xbox
-		// driverps5.L1()//control play5
-			.whileTrue(autoIntakeCommand
-			.alongWith(new IntakeCommand(IntakeCommand.Action.INTAKE)));
 
 
 		// // activar y desactivar interpolaciones lo hare toggle?

@@ -104,10 +104,10 @@ public class IntakeCommand extends Command {
         GamePieceOnFieldSimulation closest = null;
         double closestDist = INTAKE_RADIUS;
 
-        for (Translation2d ballPos : BallSim.FIELD_BALL_POSITIONS) {
+        for (Translation2d ballPos : BallSim.getAvailableBalls()) {
         if (!BallSim.isBallAvailable(ballPos)) continue;
 
-        double dist = robotPose.getTranslation().getDistance(ballPos);
+        double dist = intakePos.getDistance(ballPos);
         if (dist < INTAKE_RADIUS) {
             BallSim.collectBall(ballPos);
             Robot.ballSim.intake();// tenemos bola :)
