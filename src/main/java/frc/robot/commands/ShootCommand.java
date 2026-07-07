@@ -70,8 +70,8 @@ public class ShootCommand extends Command {
             SmartDashboard.putBoolean("4xShooter/Shooting", true);
 
             if (Robot.isSimulation()/*&&timer.hasElapsed(1.5)*/) {
-                fireSimBall();
-                SmartDashboard.putNumber("BallSim/HeldOnShootStart", Robot.ballSim.getHeldBalls());
+                shootSimFuel();
+                SmartDashboard.putNumber("FuelSim/HeldOnShootStart", Robot.fuelSim.getHeldBalls());
                 // timer.restart();
             }
 
@@ -84,10 +84,10 @@ public class ShootCommand extends Command {
         }
         wasShootReady = isReady;
     }
-    private void fireSimBall() {
+    private void shootSimFuel() {
         // otra vex print en todo
 
-        if (Robot.ballSim.getHeldBalls() <= 0) {
+        if (Robot.fuelSim.getHeldBalls() <= 0) {
             return;
         }
 
@@ -100,14 +100,14 @@ public class ShootCommand extends Command {
         );
 
         double shootVel = 0.0508/* radio rueda shooter en metros*/ * LaunchCalculator.getInstance().calculate().flywheelSpeedRadS();
-        Robot.ballSim.shoot(
+        Robot.fuelSim.shoot(
             shooterPos,
             shootVel,
             LaunchCalculator.getInstance().calculate().hoodAngleDeg(),
             robotPose.getRotation().getRadians()+Math.PI
         );
 
-        SmartDashboard.putNumber("BallSim/HeldCount", Robot.ballSim.getHeldBalls());
+        SmartDashboard.putNumber("FuelSim/HeldCount", Robot.fuelSim.getHeldBalls());
     }
 
 	@Override

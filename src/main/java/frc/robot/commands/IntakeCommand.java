@@ -29,8 +29,8 @@ import frc.lib.util.Util;
 import frc.robot.Robot;
 import frc.robot.subsystems.intake.Intake;
 import frc.robot.subsystems.intakeDeploy.IntakeDeploy;
-import frc.robot.subsystems.ballSim.BallSim;
 import frc.robot.subsystems.drive.Drive;
+import frc.robot.subsystems.fuelSim.FuelSim;
 import frc.robot.subsystems.indexerTubes.IndexerTubes;
 import frc.robot.subsystems.shooterIndexer.ShooterIndexer;
 import lombok.experimental.ExtensionMethod;
@@ -93,25 +93,18 @@ public class IntakeCommand extends Command {
                 break;
         }
     }
-    private void trySimIntake() {
-        if (Robot.ballSim.getHeldBalls() >= 40) return;
+   private void trySimIntake() {
+        if (Robot.fuelSim.getHeldBalls() >= 40) return;//storage lo cambio dspues xd
+        
         Pose2d robotPose = Drive.mInstance.getPose();
 
         Translation2d intakePos = robotPose.getTranslation().plus(
             new Translation2d(0.4, robotPose.getRotation()) // tamano del intake variable
         );
 
-        for (Translation2d ballPos : BallSim.getAvailableBalls()) {
-        if (!BallSim.isBallAvailable(ballPos)) continue;
-
-        double dist = intakePos.getDistance(ballPos);
-        if (dist < INTAKE_RADIUS) {
-            BallSim.collectBall(ballPos);
-            Robot.ballSim.intake();// tenemos bola :)
-            SmartDashboard.putNumber("BallSim/HeldCount", Robot.ballSim.getHeldBalls());
-            break;
+        if (Robot.fuelSim.tryIntake(intakePos, INTAKE_RADIUS)) {
+            SmartDashboard.putNumber("FuelSim/HeldCount", Robot.fuelSim.getHeldBalls());
         }
-    }
     }
 
 	@Override

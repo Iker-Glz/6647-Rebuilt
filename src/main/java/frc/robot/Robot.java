@@ -31,8 +31,8 @@ import frc.robot.autos.Utils.AutoModeSelector;
 import frc.robot.commands.IntakeCommand;
 import org.littletonrobotics.frc2026.Mock.RobotState;
 import frc.robot.controlboard.ControlBoard;
-import frc.robot.subsystems.ballSim.BallSim;
 import frc.robot.subsystems.drive.Drive;
+import frc.robot.subsystems.fuelSim.FuelSim;
 import frc.robot.subsystems.hood.Hood;
 import frc.robot.subsystems.indexerTubes.IndexerTubes;
 import frc.robot.subsystems.intake.Intake;
@@ -57,7 +57,7 @@ public class Robot extends TimedRobot {
 	private GcStatsCollector mGcStatsCollector = new GcStatsCollector();
 	public static final Stopwatch autoTimer = new Stopwatch();
 	private static String mPreviousAutoName;
-	public static BallSim ballSim = new BallSim();
+	public static FuelSim fuelSim = new FuelSim();
 
 
 	@Override
@@ -181,12 +181,11 @@ public class Robot extends TimedRobot {
     }
 
 		if (autoResetField) {
-			SimulatedArena.getInstance().resetFieldForAuto();
-		}
+            SimulatedArena.getInstance().resetFieldForAuto();
+        }
 
-		BallSim.resetFieldBalls();
-		ballSim = new BallSim();
-		ballSim.reset();
+        fuelSim = new FuelSim();
+        fuelSim.reset();
 	}
 	@Override
 	public void simulationPeriodic() {
@@ -217,7 +216,7 @@ public class Robot extends TimedRobot {
 				0.0,
 				new Rotation3d(0, 0, robotPose2d.getRotation().getRadians())
 			);
-			ballSim.update(robotPose3d);
+			fuelSim.update(robotPose3d);
 
 			Threads.setCurrentThreadPriority(false, 0);
 		} catch (Exception e) {
@@ -239,9 +238,8 @@ public class Robot extends TimedRobot {
 		Drive.mInstance.setSafetyEnabled(false);
 		Drive.mInstance.startAutoTurboWindowIfEnabled();
 		if(Robot.isSimulation()){
-			BallSim.resetFieldBalls(); // bolas aparecen otra vez al probar
-    		ballSim = new BallSim();
-			ballSim.reset();
+    		fuelSim = new FuelSim();
+			fuelSim.reset();
 		}
 	}
 
