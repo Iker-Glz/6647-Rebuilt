@@ -11,7 +11,9 @@ import frc.robot.RobotConstants;
 import frc.robot.autos.Main.Trench2L1C;
 import frc.robot.autos.Main.Trench2R1C;
 import frc.robot.autos.Main.TrenchBumpL2C;
+import frc.robot.autos.Main.TrenchBumpL2C2;
 import frc.robot.autos.Main.TrenchBumpR2C;
+import frc.robot.autos.Main.TrenchBumpR2C2;
 import frc.robot.autos.Main.TrenchL1C;
 import frc.robot.autos.Main.TrenchR1C;
 import frc.robot.autos.Secondary.ADBackL2C;
@@ -40,7 +42,7 @@ public class AutoModeSelector {
 	public AutoModeSelector(AutoFactory factory) {
 		this.mFactory = factory;
 		
-		mAutoMap.put("TrenchR2C",f -> new TrenchR2C(f));
+/*1*/	mAutoMap.put("TrenchR2C",f -> new TrenchR2C(f));
 		mAutoMap.put("TrenchL2C",f -> new TrenchL2C(f));
 		mAutoMap.put("TrenchR1C",f -> new TrenchR1C(f));
 		mAutoMap.put("TrenchL1C",f -> new TrenchL1C(f));
@@ -49,8 +51,10 @@ public class AutoModeSelector {
 		mAutoMap.put("TrenchBumpL2C",f -> new TrenchBumpL2C(f));
 		mAutoMap.put("Trench2R2C",f -> new Trench2R2C(f));
 		mAutoMap.put("Trench2L2C",f -> new Trench2L2C(f));
-		mAutoMap.put("Trench2R1C",f -> new Trench2R1C(f));
+/*10*/	mAutoMap.put("Trench2R1C",f -> new Trench2R1C(f));
 		mAutoMap.put("Trench2L1C",f -> new Trench2L1C(f));
+		mAutoMap.put("TrenchBumpR2C2",f -> new TrenchBumpR2C2(f));
+		mAutoMap.put("TrenchBumpL2C2",f -> new TrenchBumpL2C2(f));
 		// ─────────────────────────────────────────────────────────────────────
 
 		// Add every registered auto into the chooser in one loop
