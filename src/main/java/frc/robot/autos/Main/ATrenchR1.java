@@ -52,7 +52,8 @@ public final class ATrenchR1 extends AutoModeBase {
 			AutoHelpers.resetPoseIfWithoutEstimate(startPose),
 			cmdWithAccuracy(path),
 			new ParallelDeadlineGroup(new WaitCommand(2), Shoot.get()).asProxy(),
-			cmdWithAccuracy(path2)
+			cmdWithAccuracy(path2),
+			new ParallelDeadlineGroup(new WaitCommand(2), Shoot.get()).asProxy()
 		);
     }
 }
