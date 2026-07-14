@@ -366,6 +366,15 @@ public class Drive extends SubsystemBase {
 	public ChassisSpeeds getRobotRelativeSpeeds() {
 		return getState().Speeds;
 	}
+	
+	public Translation2d getFieldRelativeVelocity() {
+		ChassisSpeeds speeds = getFieldRelativeSpeeds();
+
+		return new Translation2d(
+			speeds.vxMetersPerSecond,
+			speeds.vyMetersPerSecond
+		);
+	}
 
 	public Rotation2d getHeading() {
 		return getState().Pose.getRotation();

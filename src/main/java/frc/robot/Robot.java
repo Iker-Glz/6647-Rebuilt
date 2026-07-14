@@ -14,6 +14,7 @@ import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.geometry.Translation2d;
+import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.Threads;
 import edu.wpi.first.wpilibj.TimedRobot;
@@ -95,90 +96,7 @@ public class Robot extends TimedRobot {
 	public void simulationInit() {
 		Drive.mInstance.getGeneratedDrive().resetPose(new Pose2d(2.0, 2.0, new Rotation2d()));
 
-		boolean blueHalf      = true;
-		boolean redHalf       = true;
-		boolean bluePre       = true;
-		boolean centerBalls   = true;
 		boolean autoResetField = false; // dejar en falso
-
-		double fieldLength = 16.586864471435547;
-		double fieldWidth  = 8.052;
-
-		if (blueHalf) {
-			double startX = 7.4331865310668945;
-			double endX   = 8.199541091918945;
-			int    countX = 6;
-			double stepX  = (countX > 1) ? (endX - startX) / (countX - 1) : 0;
-			double startY = 6.2882490158081055;
-			double endY   = 1.761081576347351;
-			int    countY = 30;
-			double stepY  = (countY > 1) ? (endY - startY) / (countY - 1) : 0;
-
-			for (int i = 0; i < countX; i++) {
-				double currentX = startX + (i * stepX);
-				for (int j = 0; j < countY; j++) {
-					SimulatedArena.getInstance().addGamePiece(
-						new RebuiltFuelOnField(new Translation2d(currentX, startY + j * stepY)));
-				}
-			}
-		}
-
-		if (redHalf) {
-			double startX = 7.4331865310668945;
-			double endX   = 8.199541091918945;
-			double stepX  = (endX - startX) / (6 - 1);
-			double startY = 6.2882490158081055;
-			double endY   = 1.761081576347351;
-			double stepY  = (endY - startY) / (30 - 1);
-
-			for (int i = 0; i < 6; i++) {
-				double blueX = startX + (i * stepX);
-				for (int j = 0; j < 30; j++) {
-					double blueY = startY + (j * stepY);
-					SimulatedArena.getInstance().addGamePiece(
-						new RebuiltFuelOnField(new Translation2d(fieldLength - blueX, fieldWidth - blueY)));
-				}
-			}
-		}
-
-		if (bluePre) {
-			double startX = 70.00164687633514 / 1000.0;
-			double endX   = 0.52719646692276;
-			int    countX = 4;
-			double startY = 6.344491958618164;
-			double endY   = 5.571189880371094;
-			int    countY = 6;
-			double stepX  = (countX > 1) ? (endX - startX) / (countX - 1) : 0;
-			double stepY  = (countY > 1) ? (endY - startY) / (countY - 1) : 0;
-
-			for (int i = 0; i < countX; i++) {
-				double currentX = startX + (i * stepX);
-				for (int j = 0; j < countY; j++) {
-					SimulatedArena.getInstance().addGamePiece(
-						new RebuiltFuelOnField(new Translation2d(currentX, startY + j * stepY)));
-				}
-			}
-		}
-
-		if (centerBalls) { 
-        double startX = 8.143432235717773;
-        double endX   = 8.443432235717773;
-        int    countX = 3;
-        double stepX  = (countX > 1) ? (endX - startX) / (countX - 1) : 0;
-
-        double startY = 1.5;
-        double endY   = 6.5;
-        int    countY = 9;
-        double stepY  = (countY > 1) ? (endY - startY) / (countY - 1) : 0;
-
-        for (int i = 0; i < countX; i++) {
-            double currentX = startX + (i * stepX);
-            for (int j = 0; j < countY; j++) {
-                SimulatedArena.getInstance().addGamePiece(
-                    new RebuiltFuelOnField(new Translation2d(currentX, startY + j * stepY)));
-            }
-        }
-    }
 
 		if (autoResetField) {
             SimulatedArena.getInstance().resetFieldForAuto();
@@ -216,7 +134,10 @@ public class Robot extends TimedRobot {
 				0.0,
 				new Rotation3d(0, 0, robotPose2d.getRotation().getRadians())
 			);
-			fuelSim.update(robotPose3d);
+			if (Robot.isSimulation()) {
+				Translation2d robotVelocity = Drive.mInstance.getFieldRelativeVelocity();
+				fuelSim.update(robotPose3d, robotVelocity);
+			}
 
 			Threads.setCurrentThreadPriority(false, 0);
 		} catch (Exception e) {

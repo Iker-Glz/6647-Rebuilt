@@ -3,8 +3,12 @@ package frc.robot.subsystems.fuelSim;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.ironmaple.simulation.SimulatedArena;
+import org.ironmaple.simulation.seasonspecific.rebuilt2026.RebuiltFuelOnField;
 import org.littletonrobotics.frc2026.FieldConstants;
 
+import edu.wpi.first.apriltag.AprilTagFieldLayout;
+import edu.wpi.first.apriltag.AprilTagFields;
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.geometry.Translation2d;
@@ -14,7 +18,12 @@ import edu.wpi.first.networktables.StructArrayPublisher;
 
 public class FuelSim {
     
-    public enum BallState { FIELD, FLYING, HELD }
+    public enum BallState {
+        FIELD, 
+        ROLLING,
+        FLYING, 
+        HELD 
+    }
     
     public static class SimBall {
         public Translation3d position;
@@ -42,39 +51,18 @@ public class FuelSim {
     // un arrar para crear nuevos en cada proceso xd
     private Pose3d[] posesCache = new Pose3d[0];
 
-    // pisica ooooo
-    private static final double GRAVITY = -9.8;
-    private static final double DT = 0.02;
-
-    // hub
-    private static final double HUB_X_MIN = Math.min(
-        FieldConstants.Hub.nearLeftCorner.getX(), FieldConstants.Hub.farLeftCorner.getX());
-    private static final double HUB_X_MAX = Math.max(
-        FieldConstants.Hub.nearLeftCorner.getX(), FieldConstants.Hub.farLeftCorner.getX());
-
-    private static final double OPP_HUB_X_MIN = Math.min(
-        FieldConstants.Hub.oppNearLeftCorner.getX(), FieldConstants.Hub.oppFarLeftCorner.getX());
-    private static final double OPP_HUB_X_MAX = Math.max(
-        FieldConstants.Hub.oppNearLeftCorner.getX(), FieldConstants.Hub.oppFarLeftCorner.getX());
-
-    private static final double HUB_Y_MIN =
-        FieldConstants.fieldWidth / 2.0 - FieldConstants.Hub.innerWidth / 2.0;
-    private static final double HUB_Y_MAX =
-        FieldConstants.fieldWidth / 2.0 + FieldConstants.Hub.innerWidth / 2.0;
-
-    private static final double HUB_EXIT_MARGIN = 0.10;// metros para que no quede pegada al hub
-
     // un struct array publisher mejor que antes :)
     private final StructArrayPublisher<Pose3d> ballPublisher =
         NetworkTableInstance.getDefault()
             .getStructArrayTopic("FuelSim/Balls", Pose3d.struct)
             .publish();
-    
+        
 
     private static Translation2d[] buildAllPositions() {
         List<Translation2d> all = new ArrayList<>();
-        all.addAll(buildBluePre());
-        all.addAll(buildCenterBalls());
+        if(FuelSimConstants.bluePre) all.addAll(buildBluePre());
+        if(FuelSimConstants.redPre) all.addAll(buildRedPre());
+        if(FuelSimConstants.centerBalls) all.addAll(buildCenterBalls());
         return all.toArray(new Translation2d[0]);
     }
 
@@ -116,7 +104,7 @@ public class FuelSim {
 
         // intakear la mas cercana
         for (SimBall ball : balls) {
-            if (ball.state == BallState.FIELD) {
+            if (ball.state == BallState.FIELD || ball.state == BallState.ROLLING) {//para que tambier agarre las qu estan rodando xd
                 double dx = intakePos.getX() - ball.position.getX();
                 double dy = intakePos.getY() - ball.position.getY();
                 double distSq = dx * dx + dy * dy;
@@ -149,13 +137,23 @@ public class FuelSim {
         return fieldBalls;
     }
 
-    public void update(Pose3d robotPose) {
+    public void update(Pose3d robotPose, Translation2d robotVelocity) {
         for (SimBall ball : balls) {
-            if (ball.state == BallState.FLYING) {
-                updateFlyingBall(ball);
+            switch (ball.state) {//para no un if else if else xd
+                case FLYING -> updateFlyingBall(ball);
+                case ROLLING -> updateRollingBall(ball);
+                default -> {}
+            }
+            if (ball.state != BallState.HELD && ball.state != BallState.FLYING) {
+                resolveRobotCollision(ball, robotPose, robotVelocity);
+                resolveWallCollision(ball);
             }
         }
-
+        for (int i = 0; i < balls.size(); i++) {
+            for (int j = i + 1; j < balls.size(); j++) {
+                resolveBallCollision(balls.get(i), balls.get(j));
+            }
+        }
         publishBalls(robotPose);
     }
 
@@ -176,22 +174,22 @@ public class FuelSim {
     private void updateFlyingBall(SimBall ball) {//voy a meter mate para que el lag xd
         double vx = ball.velocity.getX();
         double vy = ball.velocity.getY();
-        double vz = ball.velocity.getZ() + GRAVITY * DT;
+        double vz = ball.velocity.getZ() + FuelSimConstants.GRAVITY * FuelSimConstants.DT;
 
         ball.position = new Translation3d(
-            ball.position.getX() + vx * DT,
-            ball.position.getY() + vy * DT,
-            ball.position.getZ() + vz * DT
+            ball.position.getX() + vx * FuelSimConstants.DT,
+            ball.position.getY() + vy * FuelSimConstants.DT,
+            ball.position.getZ() + vz * FuelSimConstants.DT
         );
         ball.velocity = new Translation3d(vx, vy, vz);
 
         checkHubPassthrough(ball);
 
-        // If it hits the ground, transition back to FIELD
+        // si toca el piso se pone a rodar xd
         if (ball.position.getZ() < 0) {
             ball.position = new Translation3d(ball.position.getX(), ball.position.getY(), 0.05);
-            ball.velocity = Translation3d.kZero;
-            ball.state = BallState.FIELD;
+            ball.velocity = new Translation3d(vx, vy, 0);
+            ball.state = BallState.ROLLING;
             ball.cachedPose = new Pose3d(ball.position, ZERO_ROT);
             flyingCount--;
         } else {
@@ -203,24 +201,200 @@ public class FuelSim {
         if (ball.passedHub) return;
 
         double y = ball.position.getY();
-        if (y < HUB_Y_MIN || y > HUB_Y_MAX) return;
+        if (y < FuelSimConstants.HUB_Y_MIN || y > FuelSimConstants.HUB_Y_MAX) return;
 
         double x = ball.position.getX();
 
-        if (x >= HUB_X_MIN && x <= HUB_X_MAX) {
-            teleportBehindHub(ball, HUB_X_MIN, HUB_X_MAX);
-        } else if (x >= OPP_HUB_X_MIN && x <= OPP_HUB_X_MAX) {
-            teleportBehindHub(ball, OPP_HUB_X_MIN, OPP_HUB_X_MAX);
+        if (x >= FuelSimConstants.HUB_X_MIN && x <= FuelSimConstants.HUB_X_MAX) {
+            tpBehindHub(ball, FuelSimConstants.HUB_X_MIN, FuelSimConstants.HUB_X_MAX);
+        } else if (x >= FuelSimConstants.OPP_HUB_X_MIN && x <= FuelSimConstants.OPP_HUB_X_MAX) {
+            tpBehindHub(ball, FuelSimConstants.OPP_HUB_X_MIN, FuelSimConstants.OPP_HUB_X_MAX);
         }
     }
 
-    private void teleportBehindHub(SimBall ball, double xMin, double xMax) {
+    private void tpBehindHub(SimBall ball, double xMin, double xMax) {
         boolean movingPositiveX = ball.velocity.getX() >= 0;
-        double exitX = movingPositiveX ? xMax + HUB_EXIT_MARGIN : xMin - HUB_EXIT_MARGIN;
+        double exitX = movingPositiveX ? xMax + FuelSimConstants.HUB_EXIT_MARGIN : xMin - FuelSimConstants.HUB_EXIT_MARGIN;
 
-        ball.position = new Translation3d(exitX, ball.position.getY(), ball.position.getZ());
-        ball.velocity = new Translation3d(); // no velocidad se buegeaba antes xd nomas era tp y seguia
+        // 0.7 la altura de donde sale el hub xd
+        ball.position = new Translation3d(exitX, ball.position.getY(), 0.7);
+
+        //calcular vel en y para que salga del hub xd
+        double exitSpeed = 2.5;
+        double exitXVel = movingPositiveX ? exitSpeed : -exitSpeed;
+        double exitYVel = (2.5 - (0.625 * ball.position.getY()));
+
+        ball.velocity = new Translation3d(exitXVel, exitYVel, -1.2);
         ball.passedHub = true;
+    }
+
+    private void updateRollingBall(SimBall ball) {
+        double dt = FuelSimConstants.DT;
+        double friction = FuelSimConstants.FRICTION;
+
+        double vx = ball.velocity.getX();
+        double vy = ball.velocity.getY();
+
+        double speed = Math.hypot(vx, vy);
+
+        if (speed < 0.05) {
+            ball.velocity = Translation3d.kZero;
+            ball.state = BallState.FIELD;
+            ball.cachedPose = new Pose3d(ball.position, ZERO_ROT);
+            return;
+        }
+
+        // le ponemos friccion para que se detenga xd solo dajarle a la vel
+        double newSpeed = Math.max(0, speed - friction * dt);
+        double scale = newSpeed / speed;
+
+        vx *= scale;
+        vy *= scale;
+
+        ball.velocity = new Translation3d(vx, vy, 0);
+
+        ball.position = new Translation3d(
+            ball.position.getX() + vx * dt,
+            ball.position.getY() + vy * dt,
+            0.05
+        );
+
+        ball.cachedPose = new Pose3d(ball.position, ZERO_ROT);
+    }
+
+    private void resolveBallCollision(SimBall ballA, SimBall ballB) {
+        if (ballA.state == BallState.HELD || ballB.state == BallState.HELD)
+            return;
+        final double radius = FuelSimConstants.BALL_RADIUS;
+        final double minDist = radius * 2.0;
+
+        double dx = ballB.position.getX() - ballA.position.getX();
+        double dy = ballB.position.getY() - ballA.position.getY();
+
+        double distSq = dx * dx + dy * dy;
+
+        if (distSq >= minDist * minDist)
+            return;
+        
+        double dist = Math.sqrt(Math.max(distSq, 1e-9));
+
+        double nx = dx / dist;//collision normal
+        double ny = dy / dist;
+
+        //para que no se superpongan xd
+        double overlap = minDist - dist;
+        double correction = overlap * 0.5;
+
+        ballA.position = new Translation3d(
+            ballA.position.getX() - nx * correction,
+            ballA.position.getY() - ny * correction,
+            ballA.position.getZ());
+
+        ballB.position = new Translation3d(
+            ballB.position.getX() + nx * correction,
+            ballB.position.getY() + ny * correction,
+            ballB.position.getZ());
+
+        //velocidad relativa
+        double rvx = ballA.velocity.getX() - ballB.velocity.getX();
+        double rvy = ballA.velocity.getY() - ballB.velocity.getY();
+
+        double velAlongNormal = rvx * nx + rvy * ny;
+
+        if (velAlongNormal > 0)//ya se separaron
+            return;
+
+        // Collision
+        double restitution = 0.75;
+        double impulse = -(1.0 + restitution) * velAlongNormal * 0.5;
+
+        double ix = impulse * nx;
+        double iy = impulse * ny;
+
+        ballA.velocity = new Translation3d(
+            ballA.velocity.getX() + ix,
+            ballA.velocity.getY() + iy,
+            ballA.velocity.getZ());
+        ballB.velocity = new Translation3d(
+            ballB.velocity.getX() - ix,
+            ballB.velocity.getY() - iy,
+            ballB.velocity.getZ());
+
+        ballA.cachedPose = new Pose3d(ballA.position, ZERO_ROT);
+        ballB.cachedPose = new Pose3d(ballB.position, ZERO_ROT);
+    }
+
+    private void resolveRobotCollision(
+            SimBall ball,
+            Pose3d robotPose,
+            Translation2d robotVelocity) {
+
+        double dx = ball.position.getX() - robotPose.getX();
+        double dy = ball.position.getY() - robotPose.getY();
+
+        double dist = Math.hypot(dx, dy);
+        double minDist =
+            FuelSimConstants.ROBOT_RADIUS +
+            FuelSimConstants.BALL_RADIUS;
+
+        if (dist >= minDist)
+            return;
+
+        double nx = dx / Math.max(dist, 1e-9);
+        double ny = dy / Math.max(dist, 1e-9);
+
+        double overlap = minDist - dist;
+
+        ball.position = new Translation3d(
+            ball.position.getX() + nx * overlap,
+            ball.position.getY() + ny * overlap,
+            ball.position.getZ());
+
+        // robot transfiere velocidad a la bola xd
+        double pushStrength = 0.6;
+
+        ball.velocity = new Translation3d(
+            robotVelocity.getX() + nx * pushStrength,
+            robotVelocity.getY() + ny * pushStrength,
+            0
+        );
+
+        if (ball.state == BallState.FIELD)
+            ball.state = BallState.ROLLING;
+    }
+    private void resolveWallCollision(SimBall ball) {
+        double x = ball.position.getX();
+        double y = ball.position.getY();
+
+        double vx = ball.velocity.getX();
+        double vy = ball.velocity.getY();
+
+        double r = FuelSimConstants.BALL_RADIUS;
+        double restitution = 0.35; // 0 no rebota 1 rebota mucho xd
+
+        // Left wall
+        if (x < r) {
+            x = r;
+            vx = -vx * restitution;
+        }
+        // Right wall
+        if (x > FieldConstants.fieldLength - r) {
+            x = FieldConstants.fieldLength - r;
+            vx = -vx * restitution;
+        }
+        // Bottom wall
+        if (y < r) {
+            y = r;
+            vy = -vy * restitution;
+        }
+        // Top wall
+        if (y > FieldConstants.fieldWidth - r) {
+            y = FieldConstants.fieldWidth - r;
+            vy = -vy * restitution;
+        }
+
+        ball.position = new Translation3d(x, y, ball.position.getZ());
+        ball.velocity = new Translation3d(vx, vy, ball.velocity.getZ());
     }
 
     private void publishBalls(Pose3d robotPose) {
@@ -248,7 +422,7 @@ public class FuelSim {
         ballPublisher.set(posesCache);
     }
 
-private static List<Translation2d> buildBluePre() {
+    public static List<Translation2d> buildBluePre() {
         List<Translation2d> list = new ArrayList<>();
         double startX = 70.00164687633514 / 1000.0;
         double endX   = 0.52719646692276;
@@ -266,17 +440,39 @@ private static List<Translation2d> buildBluePre() {
         }
         return list;
     }
-
-    private static List<Translation2d> buildCenterBalls() {
+    
+    public static List<Translation2d> buildRedPre() {
         List<Translation2d> list = new ArrayList<>();
-        double startX = 8.143432235717773; 
-        double endX   = 8.443432235717773; 
-        int    countX = 3;
+        double startX = 0.52719646692276;
+        double endX   = 70.00164687633514 / 1000.0;
+        int    countX = 4;
+        double startY = 5.571189880371094;
+        double endY   = 6.344491958618164;
+        int    countY = 6;
+        double stepX  = (countX > 1) ? (endX - startX) / (countX - 1) : 0;
+        double stepY  = (countY > 1) ? (endY - startY) / (countY - 1) : 0;
+
+        for (int i = 0; i < countX; i++) {
+            for (int j = 0; j < countY; j++) {
+                double blueX = startX + i * stepX;
+                double blueY = startY + j * stepY;
+                list.add(new Translation2d(FuelSimConstants.fieldLength - blueX, FuelSimConstants.fieldWidth - blueY));
+            }
+        }
+        System.out.println("Red Pre Balls: " + list);
+        return list;
+    }
+
+    public static List<Translation2d> buildCenterBalls() {
+        List<Translation2d> list = new ArrayList<>();
+        double startX = 7.5;
+        double endX   = 9;
+        int    countX = 5;//cambiar para cant de fuel
         double stepX  = (countX > 1) ? (endX - startX) / (countX - 1) : 0;
 
         double startY = 1.5;
         double endY   = 6.5;
-        int    countY = 9;
+        int    countY = 15;//cambiar para cant de fuel
         double stepY  = (countY > 1) ? (endY - startY) / (countY - 1) : 0;
 
         for (int i = 0; i < countX; i++) {
