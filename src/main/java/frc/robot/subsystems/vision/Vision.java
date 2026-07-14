@@ -29,22 +29,22 @@ public class Vision extends SubsystemBase {
 	}
 
 	@Override
-	public void periodic() {
-		try {
-			// Update all limelights (each tracks its own stability)
-			for (LimelightSubsystem<VisionIOLimelight> limelight : limelights) {
+	public void periodic() {//cambiar de try for a for try para que si use todas las LL y si se crachea una es solo uan
+		for (LimelightSubsystem<VisionIOLimelight> limelight : limelights) {
+			try {
 				limelight.periodic();
+			} catch (Exception e) {
+				SmartDashboard.putNumber(limelight.getName() + "/Crash", Timer.getFPGATimestamp());
+				SmartDashboard.putString(limelight.getName() + "/Crash Exception", e.getMessage());
+				SmartDashboard.putString(
+						limelight.getName() + "/Crash Stacktrace", java.util.Arrays.toString(e.getStackTrace()));
 			}
-			
-			// Output aggregate telemetry
-			int numStableCameras = getNumStableCameras();
-			SmartDashboard.putNumber("Vision/Num Stable Cameras", numStableCameras);
-			SmartDashboard.putBoolean("Vision/Any Camera Stable", numStableCameras > 0);
-		} catch (Exception e) {
-			SmartDashboard.putNumber("Vision/Crash", Timer.getFPGATimestamp());
-			SmartDashboard.putString("Vision/Crash Exception", e.getMessage());
-			SmartDashboard.putString("Vision/Crash Stacktrace", e.getStackTrace().toString());
 		}
+
+		// Output aggregate telemetry
+		int numStableCameras = getNumStableCameras();
+		SmartDashboard.putNumber("Vision/Num Stable Cameras", numStableCameras);
+		SmartDashboard.putBoolean("Vision/Any Camera Stable", numStableCameras > 0);
 	}
 
 	public Pose2d getMostRecentPose() {

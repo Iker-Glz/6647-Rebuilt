@@ -5,7 +5,8 @@ import edu.wpi.first.math.Vector;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.numbers.N3;
-import edu.wpi.first.math.util.Units;
+// import edu.wpi.first.math.util.Units;
+import edu.wpi.first.units.Units;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.lib.io.VisionIOLimelight;
@@ -14,12 +15,13 @@ import frc.lib.util.LimelightHelpers;
 import frc.robot.Robot;
 import frc.robot.subsystems.drive.Drive;
 import frc.robot.subsystems.vision.LimelightConstants;
+import edu.wpi.first.units.measure.Time;
 
 public class LimelightSubsystem<IO extends VisionIOLimelight> extends SubsystemBase {
 	public final IO io;
 	private final String name;
 	
-	private Pose2d lastPose = new Pose2d();
+	private Time lastPoseTime = Units.Seconds.of(0.0);
 	private long numPoseStableUpdates = 0;
 
 	public LimelightSubsystem(LimelightConfig config, IO io) {
@@ -33,12 +35,9 @@ public class LimelightSubsystem<IO extends VisionIOLimelight> extends SubsystemB
 					config.robotToCameraOffset.getX(),
 					config.robotToCameraOffset.getY(),
 					config.robotToCameraOffset.getZ(),
-					Units.radiansToDegrees(
-							config.robotToCameraOffset.getRotation().getX()),
-					Units.radiansToDegrees(
-							config.robotToCameraOffset.getRotation().getY()),
-					Units.radiansToDegrees(
-							config.robotToCameraOffset.getRotation().getZ()));
+					Math.toDegrees(config.robotToCameraOffset.getRotation().getX()),//para evitar errores con import
+					Math.toDegrees(config.robotToCameraOffset.getRotation().getY()),
+					Math.toDegrees(config.robotToCameraOffset.getRotation().getZ()));
 		}
 		this.io.updateConfig(config);
 	}
@@ -50,9 +49,10 @@ public class LimelightSubsystem<IO extends VisionIOLimelight> extends SubsystemB
 		outputTelemetry();
 	}
 
-	private void updatePoseStability() {
-		Pose2d ioPose = io.getLatestEstimate();
-		if (ioPose != lastPose) {
+	private void updatePoseStability() {//cambio la comparacion de pos
+		Time ioPoseTime = io.getLatestEstimateTime();
+		if (ioPoseTime.gt(lastPoseTime)) {
+			Pose2d ioPose = io.getLatestEstimate();
 			if (Drive.mInstance.getPose().getTranslation().getDistance(ioPose.getTranslation())
 					< LimelightConstants.agreedTranslationUpdateEpsilon.in(edu.wpi.first.units.Units.Meters)) {
 				numPoseStableUpdates++;
@@ -60,7 +60,7 @@ public class LimelightSubsystem<IO extends VisionIOLimelight> extends SubsystemB
 				numPoseStableUpdates = 0;
 			}
 		}
-		lastPose = ioPose;
+		lastPoseTime = ioPoseTime;
 	}
 
 	public void disable(boolean disable) {
