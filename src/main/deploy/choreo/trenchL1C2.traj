@@ -162,5 +162,6 @@
   "splits":[0]
  },
  "events":[
-   {"name":"intake", "from":{"target":3, "targetTimestamp":1.40984, "offset":{"exp":"0 s", "val":0.0}}, "event":{"type":"named", "data":{"name":"intake"}}}]
+   {"name":"intake", "from":{"target":3, "targetTimestamp":1.40984, "offset":{"exp":"0 s", "val":0.0}}, "event":{"type":"named", "data":{"name":"intake"}}},
+   {"name":"stopIntake", "from":{"target":5, "targetTimestamp":null, "offset":{"exp":"0 s", "val":0.0}}, "event":{"type":"named", "data":{"name":"stopIntake"}}}]
 }

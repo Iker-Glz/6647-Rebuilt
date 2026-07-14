@@ -61,7 +61,6 @@ public class ShootCommand extends Command {
 	public void execute() {
         DriveConstants.setSupplierDirection(rotationSupplier);
         boolean isReady = shootReady();
-        Timer timer = new Timer();
         if (shootReady()) {
             Intake.mInstance.setState(Intake.State.FUELING);
             IndexerTubes.mInstance.setState(IndexerTubes.State.FUELING);

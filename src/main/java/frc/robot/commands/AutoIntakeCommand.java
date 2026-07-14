@@ -53,12 +53,12 @@ public class AutoIntakeCommand {
 	};
 
 	private static Translation2d[] SHOOT_INTAKE = {
-        new Translation2d(2.3, 0.5),//primera pos 
-        new Translation2d(2.3, 7.5),
-        new Translation2d(0.7, 0.5),// segunda pos
-        new Translation2d(0.7, 7.5),
-        new Translation2d(0.7, 2.5),// tercera pos
-        new Translation2d(0.7, 5.5),
+        new Translation2d(2.2, 0.5),//primera pos 
+        new Translation2d(2.2, 7.5),
+        new Translation2d(0.5, 0.5),// segunda pos
+        new Translation2d(0.5, 7.5),
+        new Translation2d(0.5, 2.5),// tercera pos
+        new Translation2d(0.5, 5.5),
         new Translation2d(),
         new Translation2d()
 	};
