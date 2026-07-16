@@ -1,8 +1,10 @@
 package frc.robot.commands;
 
+import static edu.wpi.first.units.Units.Degrees;
 import static edu.wpi.first.units.Units.Meters;
 import static edu.wpi.first.units.Units.MetersPerSecond;
 import static edu.wpi.first.units.Units.Radians;
+import static edu.wpi.first.units.Units.RadiansPerSecond;
 
 import java.util.function.Supplier;
 
@@ -37,8 +39,6 @@ import lombok.experimental.ExtensionMethod;
 @ExtensionMethod({ GeomUtil.class })
 public class ShootCommand extends Command {
     protected final Supplier<Rotation2d> rotationSupplier;
-    private boolean wasShootReady = false;
-    private boolean simShotFired = false;
 
 	public ShootCommand(Supplier<Rotation2d> rotationSupplier) {
 		this.rotationSupplier = rotationSupplier;
@@ -53,14 +53,12 @@ public class ShootCommand extends Command {
 	@Override
 	public void initialize() {
         DriveConstants.setSupplierDirection(rotationSupplier);
-        wasShootReady = false;
-        simShotFired  = false;
 	}
 
 	@Override
 	public void execute() {
         DriveConstants.setSupplierDirection(rotationSupplier);
-        boolean isReady = shootReady();
+        // Timer timer = new Timer();
         if (shootReady()) {
             Intake.mInstance.setState(Intake.State.FUELING);
             IndexerTubes.mInstance.setState(IndexerTubes.State.FUELING);
@@ -79,9 +77,7 @@ public class ShootCommand extends Command {
 		    IndexerTubes.mInstance.setState(IndexerTubes.State.IDLE);
             ShooterIndexer.mInstance.applySetpoint(ShooterIndexer.IDLE);
             SmartDashboard.putBoolean("4xShooter/Shooting", false);
-            simShotFired = false;
         }
-        wasShootReady = isReady;
     }
     private void shootSimFuel() {
         // otra vex print en todo
@@ -98,11 +94,13 @@ public class ShootCommand extends Command {
             0.6
         );
 
-        double shootVel = 0.0508/* radio rueda shooter en metros*/ * LaunchCalculator.getInstance().calculate().flywheelSpeedRadS();
+        LaunchCalculator.LaunchingParameters launchParams = LaunchCalculator.getInstance().getParameters();
+
+        double shootVel = 0.0508/* radio rueda shooter en metros*/ * launchParams.flywheelSpeed().in(RadiansPerSecond);
         Robot.fuelSim.shoot(
             shooterPos,
             shootVel,
-            LaunchCalculator.getInstance().calculate().hoodAngleDeg(),
+            launchParams.hoodAngle().in(Degrees),
             robotPose.getRotation().getRadians()+Math.PI
         );
 

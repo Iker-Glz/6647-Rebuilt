@@ -7,6 +7,7 @@ import static edu.wpi.first.units.Units.Volts;
 
 import org.littletonrobotics.frc2026.launcher.LaunchCalculator;
 import org.littletonrobotics.frc2026.launcher.LaunchCalculator.LaunchParameters;
+import org.littletonrobotics.frc2026.launcher.LaunchCalculator.LaunchingParameters;
 
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -44,15 +45,17 @@ public class Shooter extends FlywheelMotorSubsystem<MotorIOTalonFX> {
      @Override
      public void periodic() {
         super.periodic();
-        LaunchParameters launchParams = LaunchCalculator.getInstance().calculate();
+        // LaunchParameters launchParameters = LaunchCalculator.getInstance().calculate();//normal
+        LaunchingParameters launchParams = LaunchCalculator.getInstance().getParameters();//shoot on the move
         switch(state){
             case IDLE:
                 applySetpoint(IDLE);
                 break;
             case SHOOTING:
-                applySetpoint(Setpoint.withVelocitySetpoint(RadiansPerSecond.of(200)));
-                // applySetpoint(Setpoint.withVelocitySetpoint(RadiansPerSecond.of(launchParams.flywheelSpeedRadS())));
+                // applySetpoint(Setpoint.withVelocitySetpoint(RadiansPerSecond.of(200)));//para probar
+                applySetpoint(Setpoint.withVelocitySetpoint(launchParams.flywheelSpeed()));//RadiansPerSecond.of(launchParameters.flywheelSpeedRadS())normal
         }
+        SmartDashboard.putNumber("4xShooter/Interpolation (rads/s)", launchParams.flywheelSpeed().in(RadiansPerSecond));
         SmartDashboard.putNumber("4xShooter/Velocity Rotations Per Second", getVelocity().in(RadiansPerSecond));
 		SmartDashboard.putNumber("4xShooter/Setpoint Rotations Per Second", RotationsPerSecond.fromBaseUnits(getSetpoint().baseUnits));
         SmartDashboard.putString("4xShooter/Current State", (Shooter.mInstance.getState()==Shooter.State.IDLE)?"IDLE":"ACTIVE");

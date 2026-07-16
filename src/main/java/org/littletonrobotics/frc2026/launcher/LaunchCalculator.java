@@ -124,7 +124,7 @@ public class LaunchCalculator {
             new InterpolatingTreeMap<>(InverseInterpolator.forDouble(), Rotation2d::interpolate);
     private static final InterpolatingDoubleTreeMap flywheelSpeedMap =
             new InterpolatingDoubleTreeMap();
-    private static final InterpolatingDoubleTreeMap timeOfFlightMap =
+    public static final InterpolatingDoubleTreeMap timeOfFlightMap =
             new InterpolatingDoubleTreeMap();
 
     private static final InterpolatingTreeMap<Double, Rotation2d> passingHoodAngleMap =

@@ -34,15 +34,10 @@ public class ShootCalculator {
 
   private final LinearFilter turretAngleFilter =
       LinearFilter.movingAverage((int) (0.1 / CalculatorConstants.loopPeriodSecs));
-  private final LinearFilter hoodAngleFilter =
-      LinearFilter.movingAverage((int) (0.1 / CalculatorConstants.loopPeriodSecs));
 
   private Rotation2d lastTurretAngle;
-  private double lastHoodAngle;
   private Rotation2d turretAngle;
-  private double hoodAngle = Double.NaN;
   private double turretVelocity;
-  private double hoodVelocity;
 
   StructPublisher<Pose2d> lookaheadPosePublisher = NetworkTableInstance.getDefault()
 			.getStructTopic("shootCalculator/LookaheadPose", Pose2d.struct)
@@ -57,9 +52,6 @@ public class ShootCalculator {
       boolean isValid,
       Rotation2d turretAngle,
       double turretVelocity,
-      double hoodAngle,
-      double hoodVelocity,
-      double flywheelSpeed,
       Translation2d target) {}
 
   // Cache parameters
@@ -68,51 +60,8 @@ public class ShootCalculator {
   private static double minDistance;
   private static double maxDistance;
   private static double phaseDelay;
-  private static final InterpolatingTreeMap<Double, Rotation2d> shootHoodAngleMap =
-      new InterpolatingTreeMap<>(InverseInterpolator.forDouble(), Rotation2d::interpolate);
-  private static final InterpolatingDoubleTreeMap shootFlywheelSpeedMap =
-      new InterpolatingDoubleTreeMap();
-  private static final InterpolatingDoubleTreeMap timeOfFlightMap =
-      new InterpolatingDoubleTreeMap();
+  private static final InterpolatingDoubleTreeMap timeOfFlightMap = LaunchCalculator.getInstance().timeOfFlightMap;
 
-  static {
-    minDistance = 0.9;
-    maxDistance = 4.9;
-
-    phaseDelay = 0.03;
-
-    shootHoodAngleMap.put(0.96, Rotation2d.fromDegrees(10.0));
-    shootHoodAngleMap.put(1.16, Rotation2d.fromDegrees(12.0));
-    shootHoodAngleMap.put(1.58, Rotation2d.fromDegrees(14.0));
-    shootHoodAngleMap.put(2.07, Rotation2d.fromDegrees(18.5));
-    shootHoodAngleMap.put(2.37, Rotation2d.fromDegrees(22.0));
-    shootHoodAngleMap.put(2.47, Rotation2d.fromDegrees(23.0));
-    shootHoodAngleMap.put(2.70, Rotation2d.fromDegrees(24.0));
-    shootHoodAngleMap.put(2.94, Rotation2d.fromDegrees(25.0));
-    shootHoodAngleMap.put(3.48, Rotation2d.fromDegrees(27.0));
-    shootHoodAngleMap.put(3.92, Rotation2d.fromDegrees(32.0));
-    shootHoodAngleMap.put(4.35, Rotation2d.fromDegrees(34.0));
-    shootHoodAngleMap.put(4.84, Rotation2d.fromDegrees(38.0));
-
-    shootFlywheelSpeedMap.put(0.96, 150.0);
-    shootFlywheelSpeedMap.put(1.16, 155.0);
-    shootFlywheelSpeedMap.put(1.58, 160.0);
-    shootFlywheelSpeedMap.put(2.07, 165.0);
-    shootFlywheelSpeedMap.put(2.37, 170.0);
-    shootFlywheelSpeedMap.put(2.47, 170.0);
-    shootFlywheelSpeedMap.put(2.70, 170.0);
-    shootFlywheelSpeedMap.put(2.94, 175.0);
-    shootFlywheelSpeedMap.put(3.48, 175.0);
-    shootFlywheelSpeedMap.put(3.92, 180.0);
-    shootFlywheelSpeedMap.put(4.35, 185.0);
-    shootFlywheelSpeedMap.put(4.84, 190.0);
-
-    timeOfFlightMap.put(5.68, 1.16);
-    timeOfFlightMap.put(4.55, 1.12);
-    timeOfFlightMap.put(3.15, 1.11);
-    timeOfFlightMap.put(1.88, 1.09);
-    timeOfFlightMap.put(1.38, 0.90);
-  }
 
   public ShootingParameters getParameters() {
     // if (latestParameters != null) {
@@ -165,25 +114,17 @@ public class ShootCalculator {
 
     // Calculate parameters accounted for imparted velocity
     turretAngle = target.minus(lookaheadPose.getTranslation()).getAngle();
-    hoodAngle = shootHoodAngleMap.get(lookaheadTurretToTargetDistance).getRadians();
     if (lastTurretAngle == null) lastTurretAngle = turretAngle;
-    if (Double.isNaN(lastHoodAngle)) lastHoodAngle = hoodAngle;
     turretVelocity =
         turretAngleFilter.calculate(
             turretAngle.minus(lastTurretAngle).getRadians() / ShooterConstants.CalculatorConstants.loopPeriodSecs);
-    hoodVelocity =
-        hoodAngleFilter.calculate((hoodAngle - lastHoodAngle) / ShooterConstants.CalculatorConstants.loopPeriodSecs);
     lastTurretAngle = turretAngle;
-    lastHoodAngle = hoodAngle;
     latestParameters =
         new ShootingParameters(
             lookaheadTurretToTargetDistance >= minDistance
                 && lookaheadTurretToTargetDistance <= maxDistance,
             turretAngle,
             turretVelocity,
-            hoodAngle,
-            hoodVelocity,
-            shootFlywheelSpeedMap.get(lookaheadTurretToTargetDistance)*3.0,
             target);
 
     // Log calculated values

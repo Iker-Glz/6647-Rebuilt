@@ -8,6 +8,7 @@ import org.littletonrobotics.frc2026.FieldConstants;
 import org.littletonrobotics.frc2026.Mock.Logger;
 import org.littletonrobotics.frc2026.launcher.LaunchCalculator;
 import org.littletonrobotics.frc2026.launcher.LaunchCalculator.LaunchParameters;
+import org.littletonrobotics.frc2026.launcher.LaunchCalculator.LaunchingParameters;
 import org.littletonrobotics.frc2026.util.geometry.AllianceFlipUtil;
 
 import edu.wpi.first.units.measure.Angle;
@@ -36,15 +37,16 @@ public class Hood extends ServoMotorSubsystem<MotorIOTalonFX> {
      @Override
      public void periodic() {
         super.periodic();
-        LaunchParameters launchParams = LaunchCalculator.getInstance().calculate();
+        // LaunchParameters launchParameters = LaunchCalculator.getInstance().calculate();//normal
+        LaunchingParameters launchParams = LaunchCalculator.getInstance().getParameters();//shoot on the move
         if(Shooter.mInstance.getState()==Shooter.State.IDLE){
             applySetpoint(IDLE);
             SmartDashboard.putString("Hood/StringState", "IDLE");
         } else{
-            applySetpoint(Setpoint.withMotionMagicSetpoint(Degrees.of(launchParams.hoodAngleDeg())));
+            applySetpoint(Setpoint.withMotionMagicSetpoint(launchParams.hoodAngle()));//Degrees.of(launchParams.hoodAngleDeg())
             SmartDashboard.putString("Hood/StringState", "INTERPOLATION");
         }
-
+        SmartDashboard.putNumber("Hood/Interpolation (deg)", launchParams.hoodAngle().in(Degrees));
         Logger.recordOutput("Hood/Setpoint (deg)", getSetpointDoubleInUnits());
 		Logger.recordOutput("Hood/Pos (deg)", getPosition().in(Degrees));
      }
