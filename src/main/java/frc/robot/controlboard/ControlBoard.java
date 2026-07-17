@@ -3,6 +3,7 @@ package frc.robot.controlboard;
 import java.util.function.Supplier;
 
 import org.littletonrobotics.frc2026.launcher.LaunchCalculator;
+import org.littletonrobotics.frc2026.util.geometry.AllianceFlipUtil;
 
 import com.ctre.phoenix6.swerve.SwerveRequest;
 
@@ -15,6 +16,8 @@ import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
+import edu.wpi.first.wpilibj2.command.ParallelDeadlineGroup;
+import edu.wpi.first.wpilibj2.command.SequentialCommandGroup;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import edu.wpi.first.wpilibj2.command.button.CommandPS5Controller;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
@@ -82,7 +85,14 @@ public class ControlBoard extends SubsystemBase {
 		// main shooter
 		driver.rightTrigger(0.1)//control xbox
 		// driverps5.R2() //control play5
-			.whileTrue(new AutoallignThenShootCommand(robotPosHead));
+			// .whileTrue(new AutoallignThenShootCommand(robotPosHead));
+			.whileTrue(
+				new SequentialCommandGroup(
+					new ParallelDeadlineGroup(Commands.waitUntil(() -> AllianceFlipUtil.apply(Drive.mInstance.getPose()).getX() < 3.4), 
+					passBumpCommand.asProxy()),
+					new AutoallignThenShootCommand(robotPosHead)
+				)
+			);
 		// shooting sin auto allign solo por si acaso
 		driver.rightBumper()//control xbox
 		// driverps5.cross() //control play5

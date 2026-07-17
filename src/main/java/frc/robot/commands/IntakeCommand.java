@@ -31,6 +31,7 @@ import frc.robot.subsystems.intake.Intake;
 import frc.robot.subsystems.intakeDeploy.IntakeDeploy;
 import frc.robot.subsystems.drive.Drive;
 import frc.robot.subsystems.fuelSim.FuelSim;
+import frc.robot.subsystems.fuelSim.FuelSimConstants;
 import frc.robot.subsystems.indexerTubes.IndexerTubes;
 import frc.robot.subsystems.shooterIndexer.ShooterIndexer;
 import lombok.experimental.ExtensionMethod;
@@ -94,7 +95,7 @@ public class IntakeCommand extends Command {
         }
     }
    private void trySimIntake() {
-        if (Robot.fuelSim.getHeldBalls() >= 40) return;//storage lo cambio dspues xd
+        if (Robot.fuelSim.getHeldBalls() >= FuelSimConstants.MAX_INTAKE_AMMOUNT) return;//storage lo cambio dspues xd
         
         Pose2d robotPose = Drive.mInstance.getPose();
 

@@ -69,7 +69,6 @@ public class FuelSim {
     public void shoot(Translation3d startPos, double speed, double verticalAngleDeg, double robotHeadingRad) {
         SimBall ballToShoot = null;
         
-        // si tenemos bolas para empesar sino pues no dispara xd
         for (SimBall ball : balls) {
             if (ball.state == BallState.HELD) {
                 ballToShoot = ball;
@@ -77,6 +76,7 @@ public class FuelSim {
             }
         }
 
+        // si tenemos bolas para empesar sino pues no dispara xd
         if (ballToShoot == null) return;
 
         double vertAngle = Math.toRadians(verticalAngleDeg);
@@ -351,7 +351,7 @@ public class FuelSim {
             ball.position.getZ());
 
         // robot transfiere velocidad a la bola xd
-        double pushStrength = 0.6;
+        double pushStrength = FuelSimConstants.ROBOT_STRENGTH;
 
         ball.velocity = new Translation3d(
             robotVelocity.getX() + nx * pushStrength,
@@ -370,7 +370,7 @@ public class FuelSim {
         double vy = ball.velocity.getY();
 
         double r = FuelSimConstants.BALL_RADIUS;
-        double restitution = 0.35; // 0 no rebota 1 rebota mucho xd
+        double restitution = FuelSimConstants.WALL_BOUNCE;
 
         // Left wall
         if (x < r) {
@@ -426,10 +426,10 @@ public class FuelSim {
         List<Translation2d> list = new ArrayList<>();
         double startX = 70.00164687633514 / 1000.0;
         double endX   = 0.52719646692276;
-        int    countX = 4;
+        int    countX = FuelSimConstants.X_DEPOT_AMMOUNT;
         double startY = 6.344491958618164;
         double endY   = 5.571189880371094;
-        int    countY = 6;
+        int    countY = FuelSimConstants.Y_DEPOT_AMMOUNT;
         double stepX  = (countX > 1) ? (endX - startX) / (countX - 1) : 0;
         double stepY  = (countY > 1) ? (endY - startY) / (countY - 1) : 0;
 
@@ -445,10 +445,10 @@ public class FuelSim {
         List<Translation2d> list = new ArrayList<>();
         double startX = 0.52719646692276;
         double endX   = 70.00164687633514 / 1000.0;
-        int    countX = 4;
+        int    countX = FuelSimConstants.X_DEPOT_AMMOUNT;
         double startY = 5.571189880371094;
         double endY   = 6.344491958618164;
-        int    countY = 6;
+        int    countY = FuelSimConstants.Y_DEPOT_AMMOUNT;
         double stepX  = (countX > 1) ? (endX - startX) / (countX - 1) : 0;
         double stepY  = (countY > 1) ? (endY - startY) / (countY - 1) : 0;
 
@@ -467,12 +467,12 @@ public class FuelSim {
         List<Translation2d> list = new ArrayList<>();
         double startX = 7.5;
         double endX   = 9;
-        int    countX = 5;//cambiar para cant de fuel
+        int    countX = FuelSimConstants.X_CENTER_AMMOUNT;
         double stepX  = (countX > 1) ? (endX - startX) / (countX - 1) : 0;
 
         double startY = 1.5;
         double endY   = 6.5;
-        int    countY = 15;//cambiar para cant de fuel
+        int    countY = FuelSimConstants.Y_CENTER_AMMOUNT;
         double stepY  = (countY > 1) ? (endY - startY) / (countY - 1) : 0;
 
         for (int i = 0; i < countX; i++) {
