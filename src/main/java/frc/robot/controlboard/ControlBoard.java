@@ -60,6 +60,12 @@ public class ControlBoard extends SubsystemBase {
 	}
 
 	public void driverControls() {
+		// extra buttons
+		// driver.leftStick()// left trigger extra
+		// driver.rightStick()// right trigger extra
+		// driver.button(7)// left middle
+		// driver.button(8)// right middle 
+		// driver.povDown()// left low
 		// autopass bump
 		Command passBumpCommand = AutoPassCommand.autoPass(false, true);
 		Command passTrenchCommand = AutoPassCommand.autoPass(false, false);
@@ -82,10 +88,16 @@ public class ControlBoard extends SubsystemBase {
 			.whileTrue(autoIntakeCommand
 			.alongWith(new IntakeCommand(IntakeCommand.Action.INTAKE)));
 	
+	
+
 		// main shooter
-		driver.rightTrigger(0.1)//control xbox
+		driver.rightTrigger(0.1)
 		// driverps5.R2() //control play5
-			// .whileTrue(new AutoallignThenShootCommand(robotPosHead));
+			.whileTrue(new AutoallignThenShootCommand(robotPosHead));
+
+		// shoot con autopass 
+		driver.rightStick()//control xbox
+		// driverps5.povRight() //control play5
 			.whileTrue(
 				new SequentialCommandGroup(
 					new ParallelDeadlineGroup(Commands.waitUntil(() -> AllianceFlipUtil.apply(Drive.mInstance.getPose()).getX() < 3.4), 

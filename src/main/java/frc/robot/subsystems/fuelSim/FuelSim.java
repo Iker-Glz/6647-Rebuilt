@@ -15,6 +15,7 @@ import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.geometry.Translation3d;
 import edu.wpi.first.networktables.NetworkTableInstance;
 import edu.wpi.first.networktables.StructArrayPublisher;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 
 public class FuelSim {
     
@@ -97,7 +98,7 @@ public class FuelSim {
         flyingCount++;
     }
 
-    public boolean tryIntake(Translation2d intakePos, double radius) {
+    public boolean intake(Translation2d intakePos, double radius) {
         SimBall closestBall = null;
         double radiusSq = radius * radius; // para quitar el translation 2d lo hare manual para el lag xd
         double closestDist = Double.MAX_VALUE;
@@ -123,6 +124,35 @@ public class FuelSim {
             return true;
         }
         return false;
+    }
+
+    public void exaust(Translation3d startPos, double robotHeadingRad) {
+        SimBall ballToExaust = null;
+        
+        for (SimBall ball : balls) {
+            if (ball.state == BallState.HELD) {
+                ballToExaust = ball;
+                break;
+            }
+        }
+
+        // si tenemos bolas para empesar sino pues no dispara xd
+        if (ballToExaust == null) return;
+
+        double horizontalSpeed = FuelSimConstants.EXAUST_VEL;
+        Translation3d velocity = new Translation3d(
+            horizontalSpeed * Math.cos(robotHeadingRad),
+            horizontalSpeed * Math.sin(robotHeadingRad),
+            0
+        );
+
+        ballToExaust.position = startPos;
+        ballToExaust.velocity = velocity;
+        ballToExaust.state = BallState.ROLLING;
+        ballToExaust.passedHub = false;
+        ballToExaust.cachedPose = new Pose3d(startPos, ZERO_ROT); //para el lag xd
+        
+        heldCount--;
     }
 
     public int getHeldBalls() {
@@ -155,6 +185,7 @@ public class FuelSim {
             }
         }
         publishBalls(robotPose);
+        SmartDashboard.putNumber("FuelSim/flyingCount", flyingCount);
     }
 
     public void reset() {

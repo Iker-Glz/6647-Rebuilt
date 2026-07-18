@@ -47,8 +47,6 @@ public class IntakeCommand extends Command {
         SAVE
     }
 
-    private static final double INTAKE_RADIUS = 0.6;//cambiar despues al final no lo use xd
-
     public Action action;
 
 	public IntakeCommand(Action action) {
@@ -76,35 +74,22 @@ public class IntakeCommand extends Command {
                 Intake.mInstance.setState(Intake.State.INTAKING);
                 IntakeDeploy.mInstance.deployCommand();
 				SmartDashboard.putBoolean("SmartDashboard/Intake/Intaking", true);
-                if (Robot.isSimulation()) {
-                    trySimIntake();
-                }
+                SimFunc.intakeSimFuel();
                 break;
             case EXAUST:
                 Intake.mInstance.setState(Intake.State.OUTTAKING);
                 IndexerTubes.mInstance.setState(IndexerTubes.State.OUTTAKING);
                 ShooterIndexer.mInstance.applySetpoint(ShooterIndexer.EXAUSTING);
+                SimFunc.exaustSimFuel();
                 break;
             case FUELING:
-                // Intake.mInstance.setState(Intake.State.FUELING);
-                // IndexerTubes.mInstance.setState(IndexerTubes.State.FUELING);
+                Intake.mInstance.setState(Intake.State.FUELING);
+                IndexerTubes.mInstance.setState(IndexerTubes.State.FUELING);
                 ShooterIndexer.mInstance.applySetpoint(ShooterIndexer.SHOOTING);
-                // IntakeDeploy.mInstance.pulseCommand();
+                IntakeDeploy.mInstance.pulseCommand();
+                SimFunc.shootSimFuel();
                 SmartDashboard.putBoolean("4xShooter/Shooting", true);
                 break;
-        }
-    }
-   private void trySimIntake() {
-        if (Robot.fuelSim.getHeldBalls() >= FuelSimConstants.MAX_INTAKE_AMMOUNT) return;//storage lo cambio dspues xd
-        
-        Pose2d robotPose = Drive.mInstance.getPose();
-
-        Translation2d intakePos = robotPose.getTranslation().plus(
-            new Translation2d(0.4, robotPose.getRotation()) // tamano del intake variable
-        );
-
-        if (Robot.fuelSim.tryIntake(intakePos, INTAKE_RADIUS)) {
-            SmartDashboard.putNumber("FuelSim/HeldCount", Robot.fuelSim.getHeldBalls());
         }
     }
 

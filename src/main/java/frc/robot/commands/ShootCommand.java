@@ -67,7 +67,7 @@ public class ShootCommand extends Command {
             SmartDashboard.putBoolean("4xShooter/Shooting", true);
 
             if (Robot.isSimulation()/*&&timer.hasElapsed(1.5)*/) {
-                shootSimFuel();
+                SimFunc.shootSimFuel();
                 SmartDashboard.putNumber("FuelSim/HeldOnShootStart", Robot.fuelSim.getHeldBalls());
                 // timer.restart();
             }
@@ -78,33 +78,6 @@ public class ShootCommand extends Command {
             ShooterIndexer.mInstance.applySetpoint(ShooterIndexer.IDLE);
             SmartDashboard.putBoolean("4xShooter/Shooting", false);
         }
-    }
-    private void shootSimFuel() {
-        // otra vex print en todo
-
-        if (Robot.fuelSim.getHeldBalls() <= 0) {
-            return;
-        }
-
-        Pose2d robotPose = Drive.mInstance.getPose();
-
-        Translation3d shooterPos = new Translation3d(
-            robotPose.getX() + 0.3 * Math.cos(robotPose.getRotation().getRadians()),
-            robotPose.getY() + 0.3 * Math.sin(robotPose.getRotation().getRadians()),
-            0.6
-        );
-
-        LaunchCalculator.LaunchingParameters launchParams = LaunchCalculator.getInstance().getParameters();
-
-        double shootVel = 0.0508/* radio rueda shooter en metros*/ * launchParams.flywheelSpeed().in(RadiansPerSecond);
-        Robot.fuelSim.shoot(
-            shooterPos,
-            shootVel,
-            launchParams.hoodAngle().in(Degrees),
-            robotPose.getRotation().getRadians()+Math.PI
-        );
-
-        SmartDashboard.putNumber("FuelSim/HeldCount", Robot.fuelSim.getHeldBalls());
     }
 
 	@Override
