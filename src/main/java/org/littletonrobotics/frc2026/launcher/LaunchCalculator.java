@@ -145,9 +145,8 @@ public class LaunchCalculator {
         passingMaxDistance = 12.0;
         phaseDelay       = 0.03;
 
-        double globalPlus = 5;
-        hoodAngleMap.put(0.96, Rotation2d.fromDegrees(10.0 + globalPlus));
-        hoodAngleMap.put(1.16, Rotation2d.fromDegrees(12.0 + globalPlus));
+        hoodAngleMap.put(0.96, Rotation2d.fromDegrees(15.0));
+        hoodAngleMap.put(1.16, Rotation2d.fromDegrees(17.0));
         hoodAngleMap.put(1.58, Rotation2d.fromDegrees(19.0));
         hoodAngleMap.put(2.07, Rotation2d.fromDegrees(22.5));
         hoodAngleMap.put(2.37, Rotation2d.fromDegrees(23.0));
@@ -159,19 +158,18 @@ public class LaunchCalculator {
         hoodAngleMap.put(4.35, Rotation2d.fromDegrees(31.0));
         hoodAngleMap.put(4.84, Rotation2d.fromDegrees(33.0));
 
-        double globaltimes = 1.26;
-        flywheelSpeedMap.put(0.96, 150.0 * globaltimes);
-        flywheelSpeedMap.put(1.16, 155.0 * globaltimes);
-        flywheelSpeedMap.put(1.58, 160.0 * globaltimes);
-        flywheelSpeedMap.put(2.07, 165.0 * globaltimes);
+        flywheelSpeedMap.put(0.96, 189.0);
+        flywheelSpeedMap.put(1.16, 195.0);
+        flywheelSpeedMap.put(1.58, 201.6);
+        flywheelSpeedMap.put(2.07, 208.0);
         flywheelSpeedMap.put(2.37, 210.0);
         flywheelSpeedMap.put(2.47, 210.0);
         flywheelSpeedMap.put(2.70, 210.0);
         flywheelSpeedMap.put(2.94, 220.0);
         flywheelSpeedMap.put(3.48, 225.0);
-        flywheelSpeedMap.put(3.92, 180.0 * globaltimes);
-        flywheelSpeedMap.put(4.35, 185.0 * globaltimes);
-        flywheelSpeedMap.put(4.84, 190.0 * globaltimes);
+        flywheelSpeedMap.put(3.92, 227.0);
+        flywheelSpeedMap.put(4.35, 233.0);
+        flywheelSpeedMap.put(4.84, 239.4);
 
         timeOfFlightMap.put(1.38, 0.90);
         timeOfFlightMap.put(1.88, 1.09);
@@ -279,9 +277,7 @@ public class LaunchCalculator {
         double launcherVelocityY = RobotState.getInstance().getFieldVelocity().vyMetersPerSecond;
 
         // time of flight si preguntan para que es el for es para mas especifico osea medir el time of flight varias veces
-        double timeOfFlight = passing
-                ? passingTimeOfFlightMap.get(launcherToTargetDistance)
-                : timeOfFlightMap.get(launcherToTargetDistance);
+        double timeOfFlight = 0.0;
         Pose2d lookaheadPose = launcherPosition;
         double lookaheadLauncherToTargetDistance = launcherToTargetDistance;
 
@@ -306,7 +302,11 @@ public class LaunchCalculator {
                 ? passingHoodAngleMap.get(lookaheadLauncherToTargetDistance).getRadians()
                 : hoodAngleMap.get(lookaheadLauncherToTargetDistance).getRadians();
 
-        // que no se muera al inicio le da un heasding para que no muera
+        double flywheelSpeed = passing
+                ? passingFlywheelSpeedMap.get(lookaheadLauncherToTargetDistance)
+                : flywheelSpeedMap.get(lookaheadLauncherToTargetDistance);
+
+        // que no se muera al inicio le da un heading para que no muera
         if (lastDriveAngle == null) lastDriveAngle = driveAngle;
         if (Double.isNaN(lastHoodAngle)) lastHoodAngle = hoodAngle;
 
@@ -333,9 +333,7 @@ public class LaunchCalculator {
                 RadiansPerSecond.of(driveVelocity),
                 Radians.of(hoodAngle + Units.degreesToRadians(hoodOffset)),
                 RadiansPerSecond.of(hoodVelocity),
-                RadiansPerSecond.of(passing
-                        ? passingFlywheelSpeedMap.get(lookaheadLauncherToTargetDistance)
-                        : flywheelSpeedMap.get(lookaheadLauncherToTargetDistance)),
+                RadiansPerSecond.of(flywheelSpeed),
                 Meters.of(lookaheadLauncherToTargetDistance),
                 Meters.of(launcherToTargetDistance),
                 Seconds.of(timeOfFlight),
