@@ -14,5 +14,7 @@ public class ControlBoardConstants {
 
 	public static final Time kIntakeRumbleTime = Units.Seconds.of(0.2);
 
+	public static final double[] timesOfRumble = {10, 35, 60, 85, 110, 130};
+
 	public static final double stickDeadband = 0.05;
 }

@@ -51,7 +51,11 @@ public class AutoPassCommand {
         BUMP_CENTERS[3] = AllianceFlipUtil.forceApply(BUMP_CENTERS[1]);
     }
 
-    public static Command autoPass(boolean forceAllianceFlip, boolean bump) {
+    public static Command autoPass(boolean forceAllianceFlip, boolean bump){
+        return autoPass(forceAllianceFlip, bump, 1);
+    }
+
+    public static Command autoPass(boolean forceAllianceFlip, boolean bump, double time) {
     return new DeferredCommand(
         () -> {
             Pose2d pose = Drive.mInstance.getPose();
@@ -111,7 +115,7 @@ public class AutoPassCommand {
                     AutoHelpers.snapRotationTrench(pose.getRotation());
 
             Command traversal = new FollowYLineSwerveRequestCommand(targetY, velocityX, targetRotation)
-                .withTimeout(1.0);
+                .withTimeout(time);
 
             if (pose.getX() > gateStartX && pose.getX() < gateEndX) {
                 return traversal;

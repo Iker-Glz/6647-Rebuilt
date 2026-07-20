@@ -9,8 +9,11 @@ import com.ctre.phoenix6.swerve.SwerveRequest;
 
 import edu.wpi.first.math.geometry.Rotation2d;
 import static edu.wpi.first.units.Units.Volts;
+import edu.wpi.first.units.Units;
 
+import edu.wpi.first.units.measure.Time;
 import edu.wpi.first.units.measure.Voltage;
+import edu.wpi.first.wpilibj.GenericHID.RumbleType;
 import edu.wpi.first.wpilibj.PS5Controller;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -34,6 +37,8 @@ import frc.robot.subsystems.indexerTubes.IndexerTubes;
 import frc.robot.subsystems.intake.Intake;
 import frc.robot.subsystems.intake.Intake.State;
 import frc.robot.subsystems.intakeDeploy.IntakeDeploy;
+import frc.robot.subsystems.rumble.MatchTime;
+import frc.robot.subsystems.rumble.Rumble;
 import frc.robot.subsystems.shooterIndexer.ShooterIndexer;
 import frc.robot.subsystems.shooter.ShootCalculator;
 import frc.robot.subsystems.shooter.Shooter;
@@ -45,6 +50,9 @@ public class ControlBoard extends SubsystemBase {
 	private CommandPS5Controller operatorps5 = ControlBoardConstants.mOperatorPS5Controller;
 	private CommandXboxController driver = ControlBoardConstants.mDriverController;
 	private CommandXboxController operator = ControlBoardConstants.mOperatorController;
+
+	private final Rumble driverRumble = new Rumble(driver.getHID());
+	private final Rumble operatorRumble = new Rumble(operator.getHID());
 
 	public void configureBindings() {
 
@@ -66,9 +74,12 @@ public class ControlBoard extends SubsystemBase {
 		// driver.button(7)// left middle
 		// driver.button(8)// right middle 
 		// driver.povDown()// left low
+		// rumbleCommand(Units.Seconds.of(3))//rumble
+
 		// autopass bump
 		Command passBumpCommand = AutoPassCommand.autoPass(false, true);
 		Command passTrenchCommand = AutoPassCommand.autoPass(false, false);
+		Command passTrenchCommandWithTime = AutoPassCommand.autoPass(false, false, 0.7	);
 
 		// auto intake
 		Command autoIntakeCommand = AutoIntakeCommand.autoIntake(false);
@@ -79,14 +90,27 @@ public class ControlBoard extends SubsystemBase {
 		driver.leftTrigger(0.25) //control xbox
 		// driverps5.L2() //control play5
 			 .whileTrue(new IntakeCommand(IntakeCommand.Action.INTAKE));
-		driver.povDown()
-			.whileTrue(new IntakeCommand(IntakeCommand.Action.EXAUST));
-			
+		
 		// auto intake
 		driver.leftBumper()//control xbox
 		// driverps5.L1()//control play5
 			.whileTrue(autoIntakeCommand
 			.alongWith(new IntakeCommand(IntakeCommand.Action.INTAKE)));
+
+		// auto intake con autopass
+		driver.leftStick()
+		.whileTrue(
+				new SequentialCommandGroup(
+					new SequentialCommandGroup(
+					new ParallelDeadlineGroup(Commands.waitUntil(() -> AllianceFlipUtil.apply(Drive.mInstance.getPose()).getX() > 4.4), 
+					passTrenchCommandWithTime.asProxy()),
+					autoIntakeCommand.asProxy()
+				)
+				.alongWith(new IntakeCommand(IntakeCommand.Action.INTAKE))
+			));
+
+		driver.povDown()
+			.whileTrue(new IntakeCommand(IntakeCommand.Action.EXAUST));
 	
 	
 
@@ -105,6 +129,7 @@ public class ControlBoard extends SubsystemBase {
 					new AutoallignThenShootCommand(robotPosHead)
 				)
 			);
+
 		// shooting sin auto allign solo por si acaso
 		driver.rightBumper()//control xbox
 		// driverps5.cross() //control play5
@@ -141,6 +166,29 @@ public class ControlBoard extends SubsystemBase {
 		operator.leftBumper()
 			.onTrue(new InstantCommand(()->LaunchCalculator.getInstance().incrementHoodAngleOffset(-0.5)));
 
+		for(double sec : ControlBoardConstants.timesOfRumble){
+			MatchTime.teleopRemaining(sec)
+    		.onTrue(driverRumble.pulse(5, 1.0, Units.Seconds.of(0.5), Units.Seconds.of(0.15)));
+		}
+	}
+
+	public Command rumbleCommand(Time duration) {
+		return Commands.sequence(
+				Commands.runOnce(() -> {
+					setRumble(true);
+				}),
+				Commands.waitSeconds(duration.in(Units.Seconds)),
+				Commands.runOnce(() -> {
+					setRumble(false);
+				}))
+				.handleInterrupt(() -> {
+					setRumble(false);
+					;
+				});
+	}
+
+	public void setRumble(boolean on) {
+		driver.getHID().setRumble(RumbleType.kBothRumble, on ? 1.0 : 0.0);
 	}
 
 }

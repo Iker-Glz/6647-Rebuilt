@@ -20,6 +20,7 @@ import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.geometry.Translation3d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
+import edu.wpi.first.units.Units;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
@@ -27,6 +28,7 @@ import edu.wpi.first.wpilibj2.command.Command;
 import frc.lib.util.ShooterPolynomial;
 import frc.lib.util.Util;
 import frc.robot.Robot;
+import frc.robot.controlboard.ControlBoard;
 import frc.robot.subsystems.drive.Drive;
 import frc.robot.subsystems.drive.DriveConstants;
 import frc.robot.subsystems.intake.Intake;
@@ -60,10 +62,11 @@ public class ShootCommand extends Command {
         DriveConstants.setSupplierDirection(rotationSupplier);
         // Timer timer = new Timer();
         if (shootReady()) {
+            ControlBoard.mInstance.rumbleCommand(Units.Seconds.of(1)).schedule();;
             Intake.mInstance.setState(Intake.State.FUELING);
             IndexerTubes.mInstance.setState(IndexerTubes.State.FUELING);
             ShooterIndexer.mInstance.applySetpoint(ShooterIndexer.SHOOTING);
-            IntakeDeploy.mInstance.pulseCommand();
+            IntakeDeploy.mInstance.pulseCommand();//creo que los tendre que schedulear
             SmartDashboard.putBoolean("4xShooter/Shooting", true);
 
             if (Robot.isSimulation()/*&&timer.hasElapsed(1.5)*/) {
