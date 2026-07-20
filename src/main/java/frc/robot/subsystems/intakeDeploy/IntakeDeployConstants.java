@@ -30,9 +30,9 @@ import frc.robot.Robot;
 public class IntakeDeployConstants {
     public static final double kGearing = 46.67/1.0;
 
-	public static final Angle kdeployangle = Units.Degrees.of(5.0);
-	public static final Angle kretractangle = Units.Degrees.of(125.0);
-	public static final Angle kpulseangle = Units.Degrees.of(100.0);
+	public static final Angle kdeployangle = Units.Degrees.of(200.0);//5
+	public static final Angle kretractangle = Units.Degrees.of(355.0);//125
+	public static final Angle kpulseangle = Units.Degrees.of(260.0);//50
 
 	public static final Angle kEpsilonThreshold = Units.Degrees.of(15.0);
 
@@ -78,7 +78,7 @@ public class IntakeDeployConstants {
 	public static CANcoderConfiguration getCancoderConfig() {
 		CANcoderConfiguration config = new CANcoderConfiguration();
 		config.MagnetSensor.AbsoluteSensorDiscontinuityPoint = 1;
-		config.MagnetSensor.MagnetOffset =  -0.603759765625;
+		config.MagnetSensor.MagnetOffset =  -0.75;//-0.319336;//-0.603759765625;
 		config.MagnetSensor.SensorDirection = SensorDirectionValue.CounterClockwise_Positive;
 		return config;
 	}

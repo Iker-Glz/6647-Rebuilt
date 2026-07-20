@@ -72,7 +72,7 @@ public class IntakeCommand extends Command {
                 break;
             case INTAKE:
                 Intake.mInstance.setState(Intake.State.INTAKING);
-                IntakeDeploy.mInstance.deployCommand();
+                IntakeDeploy.mInstance.deployCommand().schedule();;
 				SmartDashboard.putBoolean("SmartDashboard/Intake/Intaking", true);
                 SimFunc.intakeSimFuel();
                 break;
@@ -86,9 +86,12 @@ public class IntakeCommand extends Command {
                 Intake.mInstance.setState(Intake.State.FUELING);
                 IndexerTubes.mInstance.setState(IndexerTubes.State.FUELING);
                 ShooterIndexer.mInstance.applySetpoint(ShooterIndexer.SHOOTING);
-                IntakeDeploy.mInstance.pulseCommand();
+                IntakeDeploy.mInstance.pulseCommand().schedule();
                 SimFunc.shootSimFuel();
                 SmartDashboard.putBoolean("4xShooter/Shooting", true);
+                break;
+            case SAVE:
+                IntakeDeploy.mInstance.retractCommand().schedule();
                 break;
         }
     }
@@ -98,7 +101,7 @@ public class IntakeCommand extends Command {
 		Intake.mInstance.setState(Intake.State.IDLE);
 		IndexerTubes.mInstance.setState(IndexerTubes.State.IDLE);
         ShooterIndexer.mInstance.applySetpoint(ShooterIndexer.IDLE);
-        IntakeDeploy.mInstance.deployCommand();
+        IntakeDeploy.mInstance.deployCommand().schedule();
         SmartDashboard.putBoolean("SmartDashboard/Intake/Intaking", false);
         SmartDashboard.putBoolean("4xShooter/Shooting", false);
 	}

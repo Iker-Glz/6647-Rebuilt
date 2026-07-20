@@ -90,68 +90,72 @@ public class ControlBoard extends SubsystemBase {
 		driver.leftTrigger(0.25) //control xbox
 		// driverps5.L2() //control play5
 			 .whileTrue(new IntakeCommand(IntakeCommand.Action.INTAKE));
+		driver.leftBumper()
+		.whileTrue(new IntakeCommand(IntakeCommand.Action.SAVE));
+		driver.rightTrigger(0.1)
+		.whileTrue(new IntakeCommand(IntakeCommand.Action.FUELING));
 		
 		// auto intake
-		driver.leftBumper()//control xbox
-		// driverps5.L1()//control play5
-			.whileTrue(autoIntakeCommand
-			.alongWith(new IntakeCommand(IntakeCommand.Action.INTAKE)));
+		// driver.leftBumper()//control xbox
+		// // driverps5.L1()//control play5
+		// 	.whileTrue(autoIntakeCommand
+		// 	.alongWith(new IntakeCommand(IntakeCommand.Action.INTAKE)));
 
 		// auto intake con autopass
-		driver.leftStick()
-		.whileTrue(
-				new SequentialCommandGroup(
-					new SequentialCommandGroup(
-					new ParallelDeadlineGroup(Commands.waitUntil(() -> AllianceFlipUtil.apply(Drive.mInstance.getPose()).getX() > 4.4), 
-					passTrenchCommandWithTime.asProxy()),
-					autoIntakeCommand.asProxy()
-				)
-				.alongWith(new IntakeCommand(IntakeCommand.Action.INTAKE))
-			));
+		// driver.leftStick()
+		// .whileTrue(
+		// 		new SequentialCommandGroup(
+		// 			new SequentialCommandGroup(
+		// 			new ParallelDeadlineGroup(Commands.waitUntil(() -> AllianceFlipUtil.apply(Drive.mInstance.getPose()).getX() > 4.4), 
+		// 			passTrenchCommandWithTime.asProxy()),
+		// 			autoIntakeCommand.asProxy()
+		// 		)
+		// 		.alongWith(new IntakeCommand(IntakeCommand.Action.INTAKE))
+		// 	));
 
-		driver.povDown()
-			.whileTrue(new IntakeCommand(IntakeCommand.Action.EXAUST));
+		// driver.povDown()
+		// 	.whileTrue(new IntakeCommand(IntakeCommand.Action.EXAUST));
 	
 	
 
 		// main shooter
-		driver.rightTrigger(0.1)
-		// driverps5.R2() //control play5
-			.whileTrue(new AutoallignThenShootCommand(robotPosHead));
+		// driver.rightTrigger(0.1)
+		// // driverps5.R2() //control play5
+		// 	.whileTrue(new AutoallignThenShootCommand(robotPosHead));
 
 		// shoot con autopass 
-		driver.rightStick()//control xbox
-		// driverps5.povRight() //control play5
-			.whileTrue(
-				new SequentialCommandGroup(
-					new ParallelDeadlineGroup(Commands.waitUntil(() -> AllianceFlipUtil.apply(Drive.mInstance.getPose()).getX() < 3.4), 
-					passBumpCommand.asProxy()),
-					new AutoallignThenShootCommand(robotPosHead)
-				)
-			);
+		// driver.rightStick()//control xbox
+		// // driverps5.povRight() //control play5
+		// 	.whileTrue(
+		// 		new SequentialCommandGroup(
+		// 			new ParallelDeadlineGroup(Commands.waitUntil(() -> AllianceFlipUtil.apply(Drive.mInstance.getPose()).getX() < 3.4), 
+		// 			passBumpCommand.asProxy()),
+		// 			new AutoallignThenShootCommand(robotPosHead)
+		// 		)
+		// 	);
 
 		// shooting sin auto allign solo por si acaso
-		driver.rightBumper()//control xbox
-		// driverps5.cross() //control play5
-			.whileTrue(new IntakeCommand(IntakeCommand.Action.FUELING));
+		// driver.rightBumper()//control xbox
+		// // driverps5.cross() //control play5
+		// 	.whileTrue(new IntakeCommand(IntakeCommand.Action.FUELING));
 
 
 		// autopass commands
-		driver.a()//control xbox
-		// driverps5.cross()
-		.whileTrue(passBumpCommand);
-		driver.b()//control xbox
-		// driverps5.circle()
-		.whileTrue(passTrenchCommand);
+		// driver.a()//control xbox
+		// // driverps5.cross()
+		// .whileTrue(passBumpCommand);
+		// driver.b()//control xbox
+		// // driverps5.circle()
+		// .whileTrue(passTrenchCommand);
 
 
 		// // activar y desactivar interpolaciones lo hare toggle?
-		driver.x()//control xbox
-		// driverps5.square()//control play5
-			.onTrue(Shooter.mInstance.setStateCommand(Shooter.State.SHOOTING));
-		driver.y()//control xbox
-		// driverps5.triangle()//control play5
-			.onTrue(Shooter.mInstance.setStateCommand(Shooter.State.IDLE));
+		// driver.x()//control xbox
+		// // driverps5.square()//control play5
+		// 	.onTrue(Shooter.mInstance.setStateCommand(Shooter.State.SHOOTING));
+		// driver.y()//control xbox
+		// // driverps5.triangle()//control play5
+		// 	.onTrue(Shooter.mInstance.setStateCommand(Shooter.State.IDLE));
 
 
 
@@ -161,10 +165,10 @@ public class ControlBoard extends SubsystemBase {
 		// 	.onTrue(IntakeDeploy.mInstance.retractCommand());
 
 		// offsets hood por si acaso
-		operator.rightBumper()
-			.onTrue(new InstantCommand(()->LaunchCalculator.getInstance().incrementHoodAngleOffset(0.5)));
-		operator.leftBumper()
-			.onTrue(new InstantCommand(()->LaunchCalculator.getInstance().incrementHoodAngleOffset(-0.5)));
+		// operator.rightBumper()
+		// 	.onTrue(new InstantCommand(()->LaunchCalculator.getInstance().incrementHoodAngleOffset(0.5)));
+		// operator.leftBumper()
+		// 	.onTrue(new InstantCommand(()->LaunchCalculator.getInstance().incrementHoodAngleOffset(-0.5)));
 
 		for(double sec : ControlBoardConstants.timesOfRumble){
 			MatchTime.teleopRemaining(sec)
