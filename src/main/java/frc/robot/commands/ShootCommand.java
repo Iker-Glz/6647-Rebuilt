@@ -62,11 +62,10 @@ public class ShootCommand extends Command {
         DriveConstants.setSupplierDirection(rotationSupplier);
         // Timer timer = new Timer();
         if (shootReady()) {
-            ControlBoard.mInstance.rumbleCommand(Units.Seconds.of(1)).schedule();;
             Intake.mInstance.setState(Intake.State.FUELING);
             IndexerTubes.mInstance.setState(IndexerTubes.State.FUELING);
             ShooterIndexer.mInstance.applySetpoint(ShooterIndexer.SHOOTING);
-            IntakeDeploy.mInstance.pulseCommand();//creo que los tendre que schedulear
+            IntakeDeploy.mInstance.pulseCommand().schedule();//creo que los tendre que schedulear
             SmartDashboard.putBoolean("4xShooter/Shooting", true);
 
             if (Robot.isSimulation()/*&&timer.hasElapsed(1.5)*/) {
@@ -88,7 +87,7 @@ public class ShootCommand extends Command {
 		Intake.mInstance.setState(Intake.State.IDLE);
 		IndexerTubes.mInstance.setState(IndexerTubes.State.IDLE);
         ShooterIndexer.mInstance.applySetpoint(ShooterIndexer.IDLE);
-        IntakeDeploy.mInstance.deployCommand();
+        IntakeDeploy.mInstance.deployCommand().schedule();
         SmartDashboard.putBoolean("4xShooter/Shooting", false);
 	}
 
