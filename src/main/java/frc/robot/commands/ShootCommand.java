@@ -68,11 +68,7 @@ public class ShootCommand extends Command {
             IntakeDeploy.mInstance.pulseCommand().schedule();//creo que los tendre que schedulear
             SmartDashboard.putBoolean("4xShooter/Shooting", true);
 
-            if (Robot.isSimulation()/*&&timer.hasElapsed(1.5)*/) {
-                SimFunc.shootSimFuel();
-                SmartDashboard.putNumber("FuelSim/HeldOnShootStart", Robot.fuelSim.getHeldBalls());
-                // timer.restart();
-            }
+            SimFunc.shootSimFuel();
 
         } else {
             Intake.mInstance.setState(Intake.State.IDLE);
