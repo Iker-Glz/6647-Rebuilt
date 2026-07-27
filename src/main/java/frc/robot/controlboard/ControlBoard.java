@@ -76,7 +76,7 @@ public class ControlBoard extends SubsystemBase {
 		// driver.povDown()// left low
 		// rumbleCommand(Units.Seconds.of(3))//rumble
 
-		// autopass bump
+		// autopass bump test test
 		Command passBumpCommand = AutoPassCommand.autoPass(false, true);
 		Command passTrenchCommand = AutoPassCommand.autoPass(false, false);
 		Command passTrenchCommandWithTime = AutoPassCommand.autoPass(false, false, 0.7	);

@@ -30,7 +30,7 @@ import frc.robot.Robot;
 public class IntakeDeployConstants {
     public static final double kGearing = 46.67/1.0;
 
-	public static final Angle kdeployangle = Units.Degrees.of(200.0);//5
+	public static final Angle kdeployangle = Units.Degrees.of(220.0);//5
 	public static final Angle kretractangle = Units.Degrees.of(355.0);//125
 	public static final Angle kpulseangle = Units.Degrees.of(260.0);//50
 

@@ -91,11 +91,11 @@ public class IntakeDeploy extends ServoMotorSubsystem<MotorIOTalonFX>{
 
 			@Override
 			public void execute() {
-				if (deployPhase && timer.hasElapsed(1.5)) {
+				if (deployPhase && timer.hasElapsed(1.2)) {
 					applySetpoint(PULSE);
 					deployPhase = false;
 					timer.restart();
-				} else if (!deployPhase && timer.hasElapsed(1.5)) {
+				} else if (!deployPhase && timer.hasElapsed(1.2)) {
 					applySetpoint(DEPLOY);
 					deployPhase = true;
 					timer.restart();
