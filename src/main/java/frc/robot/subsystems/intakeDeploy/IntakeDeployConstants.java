@@ -49,8 +49,8 @@ public class IntakeDeployConstants {
         config.MotionMagic.MotionMagicCruiseVelocity = 1.0;
 		config.MotionMagic.MotionMagicAcceleration = 1.0;
 
-		config.Voltage.PeakForwardVoltage = 12.0;
-		config.Voltage.PeakReverseVoltage = -12.0;
+		config.Voltage.PeakForwardVoltage = 2.0;
+		config.Voltage.PeakReverseVoltage = -2.0;
 
 		config.CurrentLimits.StatorCurrentLimitEnable = Robot.isReal();
 		config.CurrentLimits.StatorCurrentLimit = 40.0;
@@ -60,7 +60,7 @@ public class IntakeDeployConstants {
 		config.CurrentLimits.SupplyCurrentLowerLimit = 40.0;
 		config.CurrentLimits.SupplyCurrentLowerTime = 0.1;
 
-        config.Feedback.SensorToMechanismRatio = 0;
+        config.Feedback.SensorToMechanismRatio = 1.0;
         config.Feedback.FeedbackRemoteSensorID = Ports.INTAKE_CANCODER.id;
 		config.Feedback.FeedbackSensorSource = FeedbackSensorSourceValue.RemoteCANcoder;
 
