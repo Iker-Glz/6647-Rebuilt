@@ -378,8 +378,8 @@ public class FuelSim {
 
         ball.position = new Translation3d(
             ball.position.getX() + nx * overlap,
-            ball.position.getZ());
             ball.position.getY() + ny * overlap,
+            ball.position.getZ());
 
         // robot transfiere velocidad a la bola xd
         double pushStrength = FuelSimConstants.ROBOT_STRENGTH;
