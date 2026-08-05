@@ -87,7 +87,7 @@ public class ControlBoard extends SubsystemBase {
 		Supplier<Rotation2d> robotPosHead = () -> ShootCalculator.getInstance().getParameters().turretAngle().plus(Rotation2d.k180deg);
 
 		// intake y exaust
-		driver.leftTrigger(0.25) //control xbox
+		driver.leftTrigger(0.1) //control xbox
 		// driverps5.L2() //control play5
 			 .whileTrue(new IntakeCommand(IntakeCommand.Action.INTAKE));
 		driver.leftBumper()
@@ -118,8 +118,8 @@ public class ControlBoard extends SubsystemBase {
 		// 		.alongWith(new IntakeCommand(IntakeCommand.Action.INTAKE))
 		// 	));
 
-		// driver.povDown()
-		// 	.whileTrue(new IntakeCommand(IntakeCommand.Action.EXAUST));
+		driver.povDown()
+			.whileTrue(new IntakeCommand(IntakeCommand.Action.EXAUST));
 	
 	
 
@@ -155,12 +155,12 @@ public class ControlBoard extends SubsystemBase {
 
 
 		// // activar y desactivar interpolaciones lo hare toggle?
-		// driver.x()//control xbox
-		// // driverps5.square()//control play5
-		// 	.onTrue(Shooter.mInstance.setStateCommand(Shooter.State.SHOOTING));
-		// driver.y()//control xbox
-		// // driverps5.triangle()//control play5
-		// 	.onTrue(Shooter.mInstance.setStateCommand(Shooter.State.IDLE));
+		driver.x()//control xbox
+		// driverps5.square()//control play5
+			.onTrue(Shooter.mInstance.setStateCommand(Shooter.State.SHOOTING));
+		driver.y()//control xbox
+		// driverps5.triangle()//control play5
+			.onTrue(Shooter.mInstance.setStateCommand(Shooter.State.IDLE));
 
 
 

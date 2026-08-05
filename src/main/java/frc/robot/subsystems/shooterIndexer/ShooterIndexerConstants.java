@@ -39,7 +39,7 @@ public class ShooterIndexerConstants {
 		FXConfig.Voltage.PeakForwardVoltage = 12.0;
 		FXConfig.Voltage.PeakReverseVoltage = -12.0;
 
-		FXConfig.MotorOutput.Inverted = InvertedValue.CounterClockwise_Positive;
+		FXConfig.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
 
 		FXConfig.MotorOutput.NeutralMode = NeutralModeValue.Coast;
 		FXConfig.Feedback.SensorToMechanismRatio = kGearing;

@@ -10,17 +10,17 @@ public enum Ports {
 	INTAKE(22, "rio"),
 	INTAKE2(23, "rio"),
 
-	HOOD(-17, "6647_Mechanisms"),
+	HOOD(28, "rio"),
 
-	SHOOTER_FRONTLEFTF(-22, "rio"),
-	SHOOTER_BACKLEFT(-20, "rio"),
-	SHOOTER_FRONTRIGHTF(-24, "rio"),
-	SHOOTER_BACKRIGHTF(-15, "rio"),
+	SHOOTER_FRONTLEFTF(15, "rio"),
+	SHOOTER_BACKLEFT(16, "rio"),
+	SHOOTER_FRONTRIGHTF(25, "rio"),
+	SHOOTER_BACKRIGHTF(26, "rio"),
 
-	SHOOTER_INDEXLEFT(-23, "rio"),
-	SHOOTER_INDEXRIGHTF(-22, "rio"),
+	SHOOTER_INDEXLEFT(20, "rio"),
+	SHOOTER_INDEXRIGHTF(35, "rio"),
 	
-	INDEXER_TUBES(-26, "6647_Mechanisms"),
+	INDEXER_TUBES(24, "rio"),
 
 	CANDLE(-29, "6647_Mechanisms");
 

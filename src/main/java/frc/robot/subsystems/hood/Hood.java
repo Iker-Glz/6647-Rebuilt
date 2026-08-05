@@ -43,7 +43,7 @@ public class Hood extends ServoMotorSubsystem<MotorIOTalonFX> {
             applySetpoint(IDLE);
             SmartDashboard.putString("Hood/StringState", "IDLE");
         } else{
-            applySetpoint(Setpoint.withMotionMagicSetpoint(launchParams.hoodAngle()));//Degrees.of(launchParams.hoodAngleDeg())
+            applySetpoint(Setpoint.withMotionMagicSetpoint(Degrees.of(0)));//Degrees.of(launchParams.hoodAngleDeg())
             SmartDashboard.putString("Hood/StringState", "INTERPOLATION");
         }
         SmartDashboard.putNumber("Hood/Interpolation (deg)", launchParams.hoodAngle().in(Degrees));
