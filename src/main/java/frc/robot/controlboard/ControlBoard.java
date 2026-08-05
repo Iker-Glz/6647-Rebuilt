@@ -87,18 +87,18 @@ public class ControlBoard extends SubsystemBase {
 		Supplier<Rotation2d> robotPosHead = () -> ShootCalculator.getInstance().getParameters().turretAngle().plus(Rotation2d.k180deg);
 
 		// intake y exaust
-		//driver.leftTrigger(0.25) //control xbox
+		driver.leftTrigger(0.25) //control xbox
 		// driverps5.L2() //control play5
-		//	 .whileTrue(new IntakeCommand(IntakeCommand.Action.INTAKE));
-		//driver.leftBumper()
-		//.whileTrue(new IntakeCommand(IntakeCommand.Action.SAVE));
-		//driver.rightTrigger(0.1)
-		//.whileTrue(new IntakeCommand(IntakeCommand.Action.FUELING));
+			 .whileTrue(new IntakeCommand(IntakeCommand.Action.INTAKE));
+		driver.leftBumper()
+			.whileTrue(new IntakeCommand(IntakeCommand.Action.SAVE));
+		driver.rightTrigger(0.1)
+			.whileTrue(new IntakeCommand(IntakeCommand.Action.FUELING));
 		
 		//Intake sin intake deploy
-		driver.leftTrigger(0.25)
-    		.onTrue(Intake.mInstance.setStateCommand(Intake.State.INTAKING))
-    		.onFalse(Intake.mInstance.setStateCommand(Intake.State.IDLE));
+		// driver.leftTrigger(0.25)
+    	// 	.onTrue(Intake.mInstance.setStateCommand(Intake.State.INTAKING))
+    	// 	.onFalse(Intake.mInstance.setStateCommand(Intake.State.IDLE));
 
 		// auto intake
 		// driver.leftBumper()//control xbox

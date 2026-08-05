@@ -30,27 +30,27 @@ import frc.robot.Robot;
 public class IntakeDeployConstants {
     public static final double kGearing = 35/1.0;
 
-	public static final Angle kdeployangle = Units.Degrees.of(220.0);//5
-	public static final Angle kretractangle = Units.Degrees.of(355.0);//125
-	public static final Angle kpulseangle = Units.Degrees.of(260.0);//50
+	public static final Angle kdeployangle = Units.Degrees.of(245.0);//5
+	public static final Angle kretractangle = Units.Degrees.of(380.0);//125
+	public static final Angle kpulseangle = Units.Degrees.of(315.0);//50
 
 	public static final Angle kEpsilonThreshold = Units.Degrees.of(15.0);
 
 	public static TalonFXConfiguration getFXConfig() {
 		TalonFXConfiguration config = new TalonFXConfiguration();
-		config.Slot0.kP = 40.0;
-		config.Slot0.kD = 0.0;
+		config.Slot0.kP = 10.0;
+		config.Slot0.kD = 0.5;
 		config.Slot0.kS = 0.0;
 		config.Slot0.kG = 0.0;
 
-		config.Slot0.GravityType = GravityTypeValue.Elevator_Static;
+		config.Slot0.GravityType = GravityTypeValue.Arm_Cosine;//Elevator_Static
 		config.Slot0.StaticFeedforwardSign = StaticFeedforwardSignValue.UseVelocitySign;
 
-        config.MotionMagic.MotionMagicCruiseVelocity = 1.0;
-		config.MotionMagic.MotionMagicAcceleration = 1.0;
+        config.MotionMagic.MotionMagicCruiseVelocity = 0.2;
+		config.MotionMagic.MotionMagicAcceleration = 0.3;
 
-		config.Voltage.PeakForwardVoltage = 2.0;
-		config.Voltage.PeakReverseVoltage = -2.0;
+		config.Voltage.PeakForwardVoltage = 8.0;
+		config.Voltage.PeakReverseVoltage = -8.0;
 
 		config.CurrentLimits.StatorCurrentLimitEnable = Robot.isReal();
 		config.CurrentLimits.StatorCurrentLimit = 40.0;
@@ -70,7 +70,7 @@ public class IntakeDeployConstants {
 		// config.SoftwareLimitSwitch.ForwardSoftLimitThreshold = Degrees.of(16).in(Rotations);
 		// config.SoftwareLimitSwitch.ReverseSoftLimitThreshold = Degrees.of(16).in(Rotations);
 
-		config.MotorOutput.NeutralMode = NeutralModeValue.Coast;
+		config.MotorOutput.NeutralMode = NeutralModeValue.Brake;//Coast
 		config.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
 		return config;
 	}
@@ -78,7 +78,7 @@ public class IntakeDeployConstants {
 	public static CANcoderConfiguration getCancoderConfig() {
 		CANcoderConfiguration config = new CANcoderConfiguration();
 		config.MagnetSensor.AbsoluteSensorDiscontinuityPoint = 1;
-		config.MagnetSensor.MagnetOffset =  -0.75;//-0.319336;//-0.603759765625;
+		config.MagnetSensor.MagnetOffset =  0.036377;//-0.319336;//-0.603759765625;
 		config.MagnetSensor.SensorDirection = SensorDirectionValue.CounterClockwise_Positive;
 		return config;
 	}

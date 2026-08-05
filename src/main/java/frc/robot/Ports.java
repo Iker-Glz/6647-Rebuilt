@@ -7,8 +7,8 @@ public enum Ports {
 	
 	INTAKE_CANCODER(14, "rio"),
 	INTAKE_DEPLOY(21, "rio"),
-	INTAKE(-16, "rio"),
-	INTAKE2(-23, "rio"),
+	INTAKE(22, "rio"),
+	INTAKE2(23, "rio"),
 
 	HOOD(-17, "6647_Mechanisms"),
 
@@ -17,8 +17,8 @@ public enum Ports {
 	SHOOTER_FRONTRIGHTF(-24, "rio"),
 	SHOOTER_BACKRIGHTF(-15, "rio"),
 
-	SHOOTER_INDEXLEFT(-18, "rio"),
-	SHOOTER_INDEXRIGHTF(-26, "rio"),
+	SHOOTER_INDEXLEFT(-23, "rio"),
+	SHOOTER_INDEXRIGHTF(-22, "rio"),
 	
 	INDEXER_TUBES(-26, "6647_Mechanisms"),
 
