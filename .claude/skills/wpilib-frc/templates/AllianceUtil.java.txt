@@ -1,0 +1,74 @@
+// TEMPLATE: frc/robot/field/AllianceUtil.java, the single source of truth for the alliance (rule R8).
+// 2027 imports below. For a 2026 project, use edu.wpi.first.wpilibj.DriverStation and
+// DriverStation.getAlliance() / DriverStation.Alliance.Red, and edu.wpi.first.math.geometry.*.
+//
+// Every alliance-dependent thing must use this class: teleop stick flip, facing-angle targets,
+// auto start poses, trajectory logging, shot calculators, LEDs.
+
+package frc.robot.field;
+
+import org.wpilib.driverstation.Alliance;
+import org.wpilib.driverstation.MatchState;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Translation2d;
+
+public final class AllianceUtil {
+	private AllianceUtil() {}
+
+	/** How the field is symmetric. Check the game manual every year, and match ChoreoLib's flipper. */
+	public enum Symmetry {
+		/** 180° rotation about the field center (2025 REEFSCAPE, 2026 REBUILT). */
+		ROTATIONAL,
+		/** Mirror across the center line, x -> L - x (2023, 2024). */
+		MIRRORED
+	}
+
+	// TODO kickoff: set these from the 2027 game's FieldConstants / org.wpilib.fields.Fields.
+	public static final Symmetry SYMMETRY = Symmetry.ROTATIONAL;
+	public static final double FIELD_LENGTH_M = 16.54;
+	public static final double FIELD_WIDTH_M = 8.07;
+
+	private static volatile boolean red = false;
+
+	/** Call from disabledPeriodic(), autonomousInit() and teleopInit(). Keeps the last value if the DS has none. */
+	public static void refresh() {
+		MatchState.getAlliance().ifPresent(a -> red = (a == Alliance.RED));
+	}
+
+	public static boolean isRed() {
+		return red;
+	}
+
+	/** Blue-origin translation to the current alliance's frame. */
+	public static Translation2d apply(Translation2d blue) {
+		return red ? flip(blue) : blue;
+	}
+
+	public static Rotation2d apply(Rotation2d blue) {
+		return red ? flip(blue) : blue;
+	}
+
+	public static Pose2d apply(Pose2d blue) {
+		return red ? new Pose2d(flip(blue.getTranslation()), flip(blue.getRotation())) : blue;
+	}
+
+	public static Translation2d flip(Translation2d t) {
+		return switch (SYMMETRY) {
+			case ROTATIONAL -> new Translation2d(FIELD_LENGTH_M - t.getX(), FIELD_WIDTH_M - t.getY());
+			case MIRRORED -> new Translation2d(FIELD_LENGTH_M - t.getX(), t.getY());
+		};
+	}
+
+	public static Rotation2d flip(Rotation2d r) {
+		return switch (SYMMETRY) {
+			case ROTATIONAL -> r.plus(Rotation2d.PI); // 2026: Rotation2d.kPi / k180deg
+			case MIRRORED -> Rotation2d.PI.minus(r);
+		};
+	}
+
+	/** Field-centric stick inputs with a BlueAlliance forward perspective: negate them on red. */
+	public static double stickSign() {
+		return red ? -1.0 : 1.0;
+	}
+}

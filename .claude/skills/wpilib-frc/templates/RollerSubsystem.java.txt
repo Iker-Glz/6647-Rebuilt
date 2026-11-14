@@ -1,0 +1,112 @@
+// TEMPLATE: roller subsystem (intake, indexer, feeder) and its Constants, in one file for brevity.
+// Split it into Intake.java and IntakeConstants.java in the real project.
+
+// ===================================== IntakeConstants.java =====================================
+package frc.robot.subsystems.intake;
+
+import static org.wpilib.units.Units.Seconds;
+import static org.wpilib.units.Units.Rotations;
+import static org.wpilib.units.Units.Volts;
+
+import com.ctre.phoenix6.configs.TalonFXConfiguration;
+import com.ctre.phoenix6.signals.InvertedValue;
+import com.ctre.phoenix6.signals.NeutralModeValue;
+
+import org.wpilib.math.system.DCMotor;
+import org.wpilib.units.measure.Voltage;
+
+import frc.lib.io.MotorIOTalonFX;
+import frc.lib.io.MotorIOTalonFX.MotorIOTalonFXConfig;
+import frc.lib.io.MotorIOTalonFXSim;
+import frc.lib.sim.RollerSim;
+import frc.lib.sim.RollerSim.RollerSimConstants;
+import frc.robot.Ports;
+import frc.robot.Robot;
+
+public final class IntakeConstants {
+	private IntakeConstants() {}
+
+	public static final double kGearing = 3.0; // TODO
+	public static final Voltage kIntakeVoltage = Volts.of(10.0);
+	public static final Voltage kEjectVoltage = Volts.of(-6.0);
+
+	public static TalonFXConfiguration getFXConfig() {
+		TalonFXConfiguration config = new TalonFXConfiguration();
+		config.Feedback.SensorToMechanismRatio = kGearing;
+		config.CurrentLimits.StatorCurrentLimitEnable = true;
+		config.CurrentLimits.StatorCurrentLimit = 60.0;
+		config.CurrentLimits.SupplyCurrentLimitEnable = true;
+		config.CurrentLimits.SupplyCurrentLimit = 40.0;
+		config.MotorOutput.NeutralMode = NeutralModeValue.Coast;
+		config.MotorOutput.Inverted = InvertedValue.CounterClockwise_Positive; // TODO verify
+		return config;
+	}
+
+	public static MotorIOTalonFXConfig getIOConfig() {
+		MotorIOTalonFXConfig config = new MotorIOTalonFXConfig();
+		config.mainID = Ports.INTAKE.id;
+		config.mainBus = Ports.INTAKE.bus; // CANBus object in 2027
+		config.mainName = "INTAKE";
+		config.mainConfig = getFXConfig();
+		config.unit = Rotations;
+		config.time = Seconds;
+		return config;
+	}
+
+	public static RollerSimConstants getSimConstants() {
+		RollerSimConstants sim = new RollerSimConstants();
+		sim.motor = DCMotor.getKrakenX60Foc(1);
+		sim.gearing = kGearing;
+		sim.momentOfInertia = 0.002; // kg*m^2. TODO from CAD; never 1e-9
+		return sim;
+	}
+
+	public static MotorIOTalonFX getMotorIO() {
+		return Robot.isReal()
+				? new MotorIOTalonFX(getIOConfig())
+				: new MotorIOTalonFXSim(getIOConfig(), new RollerSim(getSimConstants()));
+	}
+}
+
+// ========================================= Intake.java =========================================
+package frc.robot.subsystems.intake;
+
+import org.wpilib.command2.Command;
+import org.wpilib.telemetry.Telemetry;
+import org.wpilib.telemetry.TelemetryTable;
+
+import frc.lib.bases.MotorSubsystem;
+import frc.lib.io.MotorIO.Setpoint;
+import frc.lib.io.MotorIOTalonFX;
+
+public class Intake extends MotorSubsystem<MotorIOTalonFX> {
+	public static final Setpoint INTAKE = Setpoint.withVoltageSetpoint(IntakeConstants.kIntakeVoltage);
+	public static final Setpoint EJECT = Setpoint.withVoltageSetpoint(IntakeConstants.kEjectVoltage);
+	public static final Setpoint IDLE = Setpoint.withNeutralSetpoint();
+
+	public static final Intake mInstance = new Intake();
+
+	private final TelemetryTable telemetry = Telemetry.getTable("Intake");
+
+	private Intake() {
+		super(IntakeConstants.getMotorIO(), "Intake");
+		setDefaultCommand(setpointCommand(IDLE).andThen(idle()).withName("Intake/Idle"));
+	}
+
+	/** Hold-to-run: runs while scheduled, returns to IDLE however it ends. */
+	public Command intakeCommand() {
+		return startEnd(() -> applySetpoint(INTAKE), () -> applySetpoint(IDLE)).withName("Intake/Intake");
+	}
+
+	public Command ejectCommand() {
+		return startEnd(() -> applySetpoint(EJECT), () -> applySetpoint(IDLE)).withName("Intake/Eject");
+	}
+
+	@Override
+	public void outputTelemetry() {
+		telemetry.log("velocityRps", getVelocity().baseUnitMagnitude());
+		telemetry.log("statorAmps", getStatorCurrent().baseUnitMagnitude());
+		telemetry.log("setpoint", getSetpoint().baseUnits);
+		super.outputTelemetry();
+	}
+}

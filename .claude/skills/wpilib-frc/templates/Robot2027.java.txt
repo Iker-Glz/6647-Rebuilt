@@ -1,0 +1,111 @@
+// TEMPLATE: Robot.java for a 2027 Systemcore project (WPILib 2027 alpha 7/8 package names).
+// Copy it to src/main/java/frc/robot/Robot.java and resolve the TODOs.
+// Imports verified against allwpilib main @ 2026-11-13. If one doesn't resolve, see
+// references/migration-2027.md § 0 ("How to re-verify").
+
+package frc.robot;
+
+import java.util.HashMap;
+import java.util.Map;
+
+import org.wpilib.command2.Command;
+import org.wpilib.command2.CommandScheduler;
+import org.wpilib.driverstation.DriverStation;
+import org.wpilib.framework.TimedRobot;
+import org.wpilib.system.DataLogManager;
+import org.wpilib.system.Timer;
+import org.wpilib.telemetry.Telemetry;
+import org.wpilib.telemetry.TelemetryTable;
+
+import frc.lib.logging.LoggedTracer;
+import frc.robot.autos.Utils.AutoModeSelector;
+import frc.robot.controlboard.ControlBoard;
+import frc.robot.field.AllianceUtil;
+
+public class Robot extends TimedRobot {
+	private final TelemetryTable robotTelemetry = Telemetry.getTable("Robot");
+	private final TelemetryTable commandTelemetry = Telemetry.getTable("Commands");
+	private final Map<String, Integer> commandCounts = new HashMap<>();
+
+	private final AutoModeSelector autoModeSelector;
+	private Command autonomousCommand;
+
+	/** Everything robotInit() used to do goes here (robotInit was removed in 2027). */
+	public Robot() {
+		// 1) Logging FIRST, so everything after this is captured.
+		//    Since alpha 8, WPILib periodically checks for a USB drive and moves logs to it.
+		//    On older images, use DataLogManager.start("/U") as 1678 does.
+		//    USB drive: USB 2, MBR partition map (SystemcoreTesting known issues).
+		DataLogManager.start();
+		DriverStation.startDataLog(DataLogManager.getLog());
+
+		// 2) Log every command start and end. This finds leaked and never-scheduled commands.
+		CommandScheduler.getInstance().onCommandInitialize(c -> logCommand(c, true));
+		CommandScheduler.getInstance().onCommandFinish(c -> logCommand(c, false));
+		CommandScheduler.getInstance().onCommandInterrupt(c -> logCommand(c, false));
+
+		// 3) Bindings and autos. Touching the subsystem singletons here constructs them.
+		ControlBoard.mInstance.configureBindings();
+		autoModeSelector = new AutoModeSelector(RobotConstants.mAutoFactory); // TODO build AutoFactory first
+		// The chooser is published inside AutoModeSelector with Tunables.publish("Auto", chooser).
+	}
+
+	private void logCommand(Command command, boolean active) {
+		String name = command.getName();
+		int count = commandCounts.getOrDefault(name, 0) + (active ? 1 : -1);
+		commandCounts.put(name, count);
+		commandTelemetry.log("All/" + name, count > 0);
+		commandTelemetry.log("Count/" + name, count); // >1 for one name means something is leaking
+	}
+
+	@Override
+	public void robotPeriodic() {
+		LoggedTracer.reset();
+		double start = Timer.getMonotonicTimestamp();
+
+		CommandScheduler.getInstance().run();
+		LoggedTracer.record("Commands");
+
+		robotTelemetry.log("loopMs", (Timer.getMonotonicTimestamp() - start) * 1000.0);
+		robotTelemetry.log("isRed", AllianceUtil.isRed());
+	}
+
+	@Override
+	public void disabledInit() {
+		// TODO: brake mode on arms and elevators; neutral setpoints (see 1678 Robot.disabledInit).
+	}
+
+	@Override
+	public void disabledPeriodic() {
+		AllianceUtil.refresh(); // THE place the alliance is updated (rule R8)
+		// TODO: physical brake/coast button handling (1678 PhysicalButton) on Smart IO.
+	}
+
+	@Override
+	public void autonomousInit() {
+		AllianceUtil.refresh();
+		autonomousCommand = autoModeSelector.getSelectedCommand();
+		if (autonomousCommand != null) {
+			CommandScheduler.getInstance().schedule(autonomousCommand); // Command.schedule() is deprecated
+		}
+	}
+
+	@Override
+	public void autonomousExit() {
+		if (autonomousCommand != null) {
+			autonomousCommand.cancel();
+		}
+		// Call subsystems DIRECTLY here. A `new SomeCommand(...)` that is never scheduled does nothing.
+		// TODO: Superstructure.mInstance.idleAll();
+	}
+
+	@Override
+	public void teleopInit() {
+		AllianceUtil.refresh();
+	}
+
+	@Override
+	public void utilityInit() { // was testInit()
+		CommandScheduler.getInstance().cancelAll();
+	}
+}

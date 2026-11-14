@@ -1,0 +1,67 @@
+// TEMPLATE: position mechanism subsystem (pairs with ServoConstants.java.txt).
+// Exposes named Setpoints and COMMAND FACTORIES. It does not decide anything about other
+// subsystems; the Superstructure does that (architecture.md § 5).
+
+package frc.robot.subsystems.hood;
+
+import static org.wpilib.units.Units.Degrees;
+
+import java.util.function.Supplier;
+
+import org.wpilib.command2.Command;
+import org.wpilib.telemetry.Telemetry;
+import org.wpilib.telemetry.TelemetryTable;
+import org.wpilib.units.measure.Angle;
+
+import frc.lib.bases.ServoMotorSubsystem;
+import frc.lib.io.MotorIO.Setpoint;
+import frc.lib.io.MotorIOTalonFX;
+
+public class Hood extends ServoMotorSubsystem<MotorIOTalonFX> {
+	public static final Setpoint STOW = Setpoint.withMotionMagicSetpoint(HoodConstants.kStowAngle);
+	public static final Setpoint IDLE = Setpoint.withNeutralSetpoint(); // brake (from config)
+
+	public static final Hood mInstance = new Hood();
+
+	private final TelemetryTable telemetry = Telemetry.getTable("Hood");
+
+	private Hood() {
+		super(
+				HoodConstants.getMotorIO(),
+				"Hood",
+				HoodConstants.kEpsilonThreshold,
+				HoodConstants.getHomingConfig()); // or drop this argument if using an absolute sensor
+		// runOnce followed by idle(): without idle(), a runOnce default command would end and be
+		// rescheduled every loop (Subsystem.idle() is new in 2027; in 2026 use Commands.idle(this)).
+		setDefaultCommand(setpointCommand(STOW).andThen(idle()).withName("Hood/DefaultStow"));
+	}
+
+	// ---- Command factories: a new instance per call, each one requires this subsystem ----------
+
+	/** Go to an angle and finish when there (within kEpsilonThreshold). */
+	public Command goToCommand(Angle angle) {
+		return setpointCommandWithWait(Setpoint.withMotionMagicSetpoint(angle))
+				.withName("Hood/GoTo " + angle.in(Degrees));
+	}
+
+	/** Track a changing target (shot calculator) until interrupted. */
+	public Command trackCommand(Supplier<Angle> target) {
+		return followSetpointCommand(() -> Setpoint.withMotionMagicSetpoint(target.get()))
+				.withName("Hood/Track");
+	}
+
+	public Command stowCommand() {
+		return setpointCommandWithWait(STOW).withName("Hood/Stow");
+	}
+
+	// ---- Telemetry: log what is HAPPENING, every loop -------------------------------------------
+	@Override
+	public void outputTelemetry() {
+		telemetry.log("positionDeg", getPosition().in(Degrees));
+		telemetry.log("setpointDeg", getSetpointDoubleInUnits());
+		telemetry.log("atSetpoint", nearPositionSetpoint());
+		Command current = getCurrentCommand();
+		telemetry.log("command", current == null ? "none" : current.getName());
+		super.outputTelemetry();
+	}
+}

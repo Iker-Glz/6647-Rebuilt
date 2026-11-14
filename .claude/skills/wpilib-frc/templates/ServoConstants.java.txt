@@ -1,0 +1,117 @@
+// TEMPLATE: <Name>Constants for a position mechanism (arm, hood, pivot, intake deploy).
+// Replace "Hood" or "HOOD" with your mechanism name. Uses the team frc.lib (1678-derived).
+// 2027 notes: units and DCMotor moved to org.wpilib.*, and the CAN bus must be a CANBus object
+// (the migrated MotorIOTalonFXConfig.mainBus is a CANBus; see migration-2027.md § 4.5).
+
+package frc.robot.subsystems.hood;
+
+import static org.wpilib.units.Units.Degrees;
+import static org.wpilib.units.Units.DegreesPerSecond;
+import static org.wpilib.units.Units.Inches;
+import static org.wpilib.units.Units.KilogramSquareMeters;
+import static org.wpilib.units.Units.Rotations;
+import static org.wpilib.units.Units.Seconds;
+import static org.wpilib.units.Units.Volts;
+
+import com.ctre.phoenix6.configs.TalonFXConfiguration;
+import com.ctre.phoenix6.signals.GravityTypeValue;
+import com.ctre.phoenix6.signals.InvertedValue;
+import com.ctre.phoenix6.signals.NeutralModeValue;
+
+import org.wpilib.math.system.DCMotor;
+import org.wpilib.units.measure.Angle;
+
+import frc.lib.bases.ServoMotorSubsystem.ServoHomingConfig;
+import frc.lib.io.MotorIOTalonFX;
+import frc.lib.io.MotorIOTalonFX.MotorIOTalonFXConfig;
+import frc.lib.io.MotorIOTalonFXSim;
+import frc.lib.sim.PivotSim;
+import frc.lib.sim.PivotSim.PivotSimConstants;
+import frc.robot.Ports;
+import frc.robot.Robot;
+
+public final class HoodConstants {
+	private HoodConstants() {}
+
+	// ---- Mechanism -------------------------------------------------------------------------
+	public static final double kGearing = 48.0; // TODO rotor rotations per mechanism rotation
+
+	// Every setpoint must lie between the hard stops. If you use an absolute sensor, they must
+	// also lie inside ONE sensor revolution (no crossing the discontinuity point).
+	public static final Angle kMinAngle = Degrees.of(0.0); // TODO hard stop (also the homing position)
+	public static final Angle kMaxAngle = Degrees.of(45.0); // TODO hard stop
+	public static final Angle kStowAngle = Degrees.of(2.0);
+	public static final Angle kEpsilonThreshold = Degrees.of(1.0);
+
+	// ---- Motor config ----------------------------------------------------------------------
+	public static TalonFXConfiguration getFXConfig() {
+		TalonFXConfiguration config = new TalonFXConfiguration();
+
+		// Slot 0 = position / Motion Magic (team convention). Units: mechanism rotations.
+		config.Slot0.kP = 0.0; // TODO tune (SysId or by hand in Tuner X)
+		config.Slot0.kD = 0.0;
+		config.Slot0.kS = 0.0;
+		config.Slot0.kG = 0.0;
+		config.Slot0.GravityType = GravityTypeValue.Arm_Cosine;
+
+		config.MotionMagic.MotionMagicCruiseVelocity = 1.0; // mechanism rot/s
+		config.MotionMagic.MotionMagicAcceleration = 4.0; // mechanism rot/s^2
+
+		config.Feedback.SensorToMechanismRatio = kGearing;
+
+		config.SoftwareLimitSwitch.ForwardSoftLimitEnable = true;
+		config.SoftwareLimitSwitch.ForwardSoftLimitThreshold = kMaxAngle.in(Rotations);
+		config.SoftwareLimitSwitch.ReverseSoftLimitEnable = true;
+		config.SoftwareLimitSwitch.ReverseSoftLimitThreshold = kMinAngle.in(Rotations);
+
+		config.CurrentLimits.StatorCurrentLimitEnable = true;
+		config.CurrentLimits.StatorCurrentLimit = 40.0;
+		config.CurrentLimits.SupplyCurrentLimitEnable = true;
+		config.CurrentLimits.SupplyCurrentLimit = 30.0;
+
+		config.MotorOutput.NeutralMode = NeutralModeValue.Brake;
+		config.MotorOutput.Inverted = InvertedValue.CounterClockwise_Positive; // TODO verify on robot
+		return config;
+	}
+
+	public static MotorIOTalonFXConfig getIOConfig() {
+		MotorIOTalonFXConfig config = new MotorIOTalonFXConfig();
+		config.mainID = Ports.HOOD.id;
+		config.mainBus = Ports.HOOD.bus; // CANBus object in 2027
+		config.mainName = "HOOD";
+		config.mainConfig = getFXConfig();
+		config.unit = Degrees; // telemetry and setpoint units
+		config.time = Seconds;
+		return config;
+	}
+
+	// ---- Homing (relative encoder): drive gently into the min hard stop, then zero there ------
+	public static ServoHomingConfig getHomingConfig() {
+		ServoHomingConfig config = new ServoHomingConfig();
+		config.kHomePosition = kMinAngle;
+		config.kHomingVoltage = Volts.of(-1.0);
+		config.kHomingTimeout = Seconds.of(0.2);
+		config.kSetHomedVelocity = DegreesPerSecond.of(1.0);
+		return config;
+	}
+
+	// ---- Sim: realistic numbers, and min < max ------------------------------------------------
+	public static PivotSimConstants getSimConstants() {
+		PivotSimConstants sim = new PivotSimConstants();
+		sim.motor = DCMotor.getKrakenX60Foc(1); // TODO motor type and count
+		sim.gearing = kGearing;
+		sim.momentOfInertia = KilogramSquareMeters.of(0.02); // TODO from CAD
+		sim.armLength = Inches.of(8.0);
+		sim.mechanismMinHardStop = kMinAngle; // MUST be < max
+		sim.mechanismMaxHardStop = kMaxAngle;
+		sim.simGravity = false;
+		sim.mechanismStartPos = kMinAngle;
+		return sim;
+	}
+
+	public static MotorIOTalonFX getMotorIO() {
+		return Robot.isReal()
+				? new MotorIOTalonFX(getIOConfig())
+				: new MotorIOTalonFXSim(getIOConfig(), new PivotSim(getSimConstants()));
+	}
+}
