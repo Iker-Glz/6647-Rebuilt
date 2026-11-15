@@ -73,8 +73,10 @@ fixes is in `references/command-based-rules.md`, and the team history is in
 3. **A command that is created but not scheduled does nothing.** `new IntakeCommand(IDLE);` on its own
    line is a bug. Call the subsystem method directly, or schedule the command.
 4. **Use one source of truth for the alliance.** It is refreshed in `disabledPeriodic()` and read
-   everywhere through one helper. Do not mix `RobotConstants.isRedAlliance` with
-   `AllianceFlipUtil.shouldFlip()`. See `templates/AllianceUtil.java.txt`.
+   everywhere through one helper. Never keep a field and a method with the same name (the
+   2026 code has both `RobotConstants.isRedAlliance` and `isRedAlliance()`, and the field is
+   always `false`). Don't mix in `AllianceFlipUtil.shouldFlip()` either. See
+   `templates/AllianceUtil.java.txt`.
 5. **Command factories must not have side effects at construction time.** For example,
    `SmartDashboard.putString(...)` at the top of `deployCommand()` runs once, when the binding is
    created. Put telemetry inside the command (`runOnce`, `beforeStarting`) or in `periodic()`.

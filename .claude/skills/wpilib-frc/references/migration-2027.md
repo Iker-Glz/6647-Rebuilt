@@ -308,8 +308,9 @@ a.set(true);
    public static final CANBus DRIVE_BUS = new CANBus("canivore");      // only if you keep a CANivore
    ```
    Systemcore has **5 native CAN buses** (`CAN_S0`–`CAN_S4`, NT names `can_s0`–`can_s4`). Split the
-   devices across them, for example drive on S0, shooter on S1, intake on S2. Don't put 25 devices
-   on one bus the way the 2026 code does with `"rio"`.
+   devices across them, for example drive on S0, shooter on S1, intake on S2. In the 2026 code the
+   mechanisms are on the `6647_Mechanisms` CANivore and the swerve is on the roboRIO bus
+   (`new CANBus("")`). Map both explicitly, because `""` has no meaning on Systemcore.
 6. **Alert constructor** (§ 3.9) in `MotorIOTalonFX` disconnect alerts.
 7. **Sim classes:** apply the § 3.3 renames in `PivotSim`, `LinearSim` and `RollerSim`. 1678's
    alpha-2 versions are the reference, and your `frc.lib/sim` files differ from them by exactly these lines.

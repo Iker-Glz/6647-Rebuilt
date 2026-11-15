@@ -1,7 +1,9 @@
 # Command-based rules (Commands v2), with real examples from 6647 code
 
 The examples use the 2026 package names. The rules don't change in 2027 (`org.wpilib.command2`).
-Every "Bad" block below is real code from the 2026 offseason repo.
+Every "Bad" block below is real team code: either the August snapshot (`6647-Rebuilt`) or the
+current repo (`elevator`, Oct 2026). R1 and R2 were later fixed in `elevator`, and the fix is shown
+in each rule. Keep it that way.
 
 ## Contents
 1. How the scheduler actually works (5 facts)
@@ -30,7 +32,9 @@ Every "Bad" block below is real code from the 2026 offseason repo.
 
 ### R1. Never schedule from `execute()`, `periodic()` or a loop
 
-**Bad** (`IntakeCommand.execute()`, FUELING case; the same thing is in `ShootCommand.execute()`):
+**Bad** (August `IntakeCommand.execute()`, FUELING case; the same thing was in
+`ShootCommand.execute()`. It was fixed in `elevator` by composing `pulseCommand()` with
+`.alongWith(...)` in the bindings):
 ```java
 case FUELING:
     ...
@@ -108,8 +112,9 @@ setpoint or mode in `outputTelemetry()`.
 
 ### R6. Read dashboard values when the command starts
 
-**Bad** (`AutoModeBase.prepRoutine`): `new WaitCommand(SmartDashboard.getNumber("AutoDelay", 0))`.
-This reads the delay once, when the auto object is built.
+**Bad** (August `AutoModeBase.prepRoutine`; in `elevator` the delay was commented out
+instead of fixed): `new WaitCommand(SmartDashboard.getNumber("AutoDelay", 0))`. This reads the
+delay once, when the auto object is built.
 **Good:** `Commands.defer(() -> Commands.waitSeconds(autoDelay.get()), Set.of())`, or a
 `WaitCommand` built inside `autonomousInit()`.
 
@@ -123,12 +128,14 @@ and Superstructure decides when to aim. `periodic()` is for reading sensors and 
 
 ### R8. Use one alliance source and refresh it while disabled
 
-**Bad:** `RobotConstants.isRedAlliance` is set to `false` in a static block and **never updated**.
-Meanwhile `AllianceFlipUtil.shouldFlip()` reads the DS directly. The teleop drive flip, the
-facing-angle target and the trajectory logging use the first. The start-pose reset and the
-shooter calculator use the second.
+**Bad** (`elevator`): `RobotConstants` has a correct method `isRedAlliance()`, but it also kept
+a field `isRedAlliance` that is always `false`. They share a name, so `isRedAlliance` and
+`isRedAlliance()` look almost identical in a review. `Shift.wonAuto()` uses the field, so on red the
+hub-active gate on shooting is inverted. A third source, `AllianceFlipUtil.shouldFlip()`, reads the
+DS directly.
 **Good:** `templates/AllianceUtil.java.txt`: one `isRed()`, refreshed in `disabledPeriodic()`
-(and `autonomousInit()`), and used everywhere.
+(and `autonomousInit()`), and used everywhere. **Delete** the old field instead of adding a
+method next to it, so the compiler finds every caller for you.
 
 ### R9. Default commands, not `periodic()` state machines, for continuous behavior
 

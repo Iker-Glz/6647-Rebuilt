@@ -210,8 +210,8 @@ public Command tuck() {
 
 - Start on-robot logging in the `Robot()` constructor:
   `DataLogManager.start("/U")` (Systemcore USB; on the roboRIO, `start()` uses USB automatically) +
-  `DriverStation.startDataLog(DataLogManager.getLog())`. **The 2026 6647 code never starts a
-  DataLog**, so there were no match logs to debug from.
+  `DriverStation.startDataLog(DataLogManager.getLog())`. The August 2026 snapshot had no
+  DataLog at all. It's back in `elevator`, so keep it as the very first thing the robot does.
 - CTRE: `SignalLogger` writes `.hoot` files. Decide whether you want them (they're needed for
   SysId), and set the path to USB.
 - Log every command start and end. 1678 does this with `CommandScheduler.onCommandInitialize`,
@@ -235,8 +235,7 @@ public Command tuck() {
 - `checkTrajectories` Gradle task (currently disabled, and it needs `Left`/`Right` naming)
 - the `AutoMirror` utility (currently unused)
 
-**Dropped from 1678 (bring back):**
-- `DataLogManager.start(...)` and `DriverStation.startDataLog(...)`
+**Dropped from 1678 (bring back).** `DataLogManager` was dropped too, but `elevator` already brought it back.
 - command lifecycle logging (`onCommandInitialize/Finish/Interrupt`)
 - the alliance refresh in `disabledPeriodic()`
 - a physical brake/coast button, plus the brake setup in `disabledInit()`

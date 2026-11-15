@@ -206,6 +206,19 @@ def scan_java(path: Path, root: Path, rep: Report) -> None:
         rep.project.append(f"Could not read {rel}: {e}")
         return
 
+    # Field and method with the same name (e.g. `static boolean isRedAlliance;` + `isRedAlliance()`):
+    # call sites silently pick one or the other.
+    text = "\n".join(lines)
+    fields = dict()
+    for m in re.finditer(r"^\s*(?:public|protected|private)?\s*static\s+(?:final\s+)?\w[\w<>\[\]]*\s+(\w+)\s*(?:=[^;]*)?;", text, re.M):
+        fields.setdefault(m.group(1), text[: m.start(1)].count("\n") + 1)
+    for m in re.finditer(r"^\s*(?:public|protected|private)?\s*static\s+\w[\w<>\[\]]*\s+(\w+)\s*\(", text, re.M):
+        name = m.group(1)
+        if name in fields:
+            rep.findings.append(Finding("SHADOW", "Known pitfall", "bug", rel, fields[name],
+                                        f"static field + static method both named '{name}'",
+                                        "A field and a method share a name; callers mix `x` and `x()`. Delete the field."))
+
     in_block = False
     method_kind = None  # "hot" | "init" | None
     method_name = ""
